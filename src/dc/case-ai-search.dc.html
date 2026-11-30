@@ -1,0 +1,435 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>AI Search — Case study</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&amp;family=Montserrat:wght@400;500;600&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+.a2{--bg:#FFFFFF;--surface:#F4F4F6;--ink:#14172B;--muted:#5A5E72;--line:#E3E4EA;--accent:#B9461F;--cover:#FFFFFF;--cover-ink:#14172B;--ph:#ECEDF1;--dot:rgba(20,23,43,.09);--glass:rgba(255,255,255,.62);--glass-edge:rgba(20,23,43,.08);--glass-hi:rgba(255,255,255,.85);--glass-shadow:rgba(20,23,43,.30);--scrim:rgba(244,244,246,.72);--frame:#E2E3E9;color-scheme:light;background:var(--bg);color:var(--ink);transition:background-color .3s ease,color .3s ease}
+.a2[data-theme="dark"]{--bg:#14172B;--surface:#1C2038;--ink:#F2F0EA;--muted:#A8ACBF;--line:#2E3352;--accent:#F0805A;--cover:#FF6A2B;--cover-ink:#14172B;--ph:#252A47;--dot:rgba(242,240,234,.07);--glass:rgba(20,23,43,.58);--glass-edge:rgba(242,240,234,.10);--glass-hi:rgba(255,255,255,.07);--glass-shadow:rgba(0,0,0,.6);--scrim:rgba(10,12,26,.78);--frame:#2A2F4E;color-scheme:dark}
+.case-inner{min-height:100%}
+.case-bar{position:sticky;top:0;z-index:2;display:flex;align-items:center;justify-content:space-between;gap:16px;height:72px;padding:0 clamp(16px,4vw,40px);background:var(--bg);border-bottom:1px solid var(--line)}
+.case-back{all:unset;box-sizing:border-box;display:inline-flex;align-items:center;gap:8px;height:44px;padding:0 18px 0 14px;border:1px solid var(--line);border-radius:999px;font-size:15px;font-weight:600;cursor:pointer;color:var(--ink);transition:border-color .2s ease}
+.case-back:hover{border-color:var(--muted)}
+.case-back:focus-visible,.case-next:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+.case-nav{display:flex;align-items:center;gap:8px}
+.case-nav .case-count{margin-left:8px}
+.case-arrow{all:unset;box-sizing:border-box;display:inline-flex;align-items:center;justify-content:center;width:44px;height:44px;border:1px solid var(--line);border-radius:999px;cursor:pointer;color:var(--ink);transition:border-color .2s ease,background-color .2s ease}
+.case-arrow:hover{border-color:var(--muted);background:var(--surface)}
+.case-arrow:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+.case-count{font-size:13px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.case-wrap{max-width:1080px;margin:0 auto;padding:0 clamp(16px,4vw,40px);display:flow-root}
+.case-hero{padding:clamp(48px,8vw,96px) 0 40px;display:flex;flex-direction:column;gap:16px;max-width:820px}
+.case-meta{margin:0;font-size:13px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.case-title{margin:0;font-family:'Instrument Serif',serif;font-weight:400;font-size:clamp(44px,6vw,76px);line-height:1.02;letter-spacing:-.01em}
+.case-lede{margin:0;font-size:clamp(18px,1.6vw,21px);line-height:1.55;color:var(--muted)}
+.case-cover{margin:0 0 clamp(56px,8vw,96px)}
+.case-img{display:block;width:100%;height:auto;border:1px solid var(--line);border-radius:12px;background:var(--ph)}
+.case-ph{display:flex;align-items:center;justify-content:center;aspect-ratio:16/9;color:var(--muted);font-size:13px}
+.case-sec{display:grid;grid-template-columns:minmax(0,1fr);gap:24px;padding:clamp(40px,6vw,64px) 0;border-top:1px solid var(--line)}
+.case-h{margin:0;font-family:'Instrument Serif',serif;font-weight:400;font-size:clamp(28px,3vw,36px);line-height:1.1}
+.case-body{display:flex;flex-direction:column;gap:28px;min-width:0}
+.case-text{margin:0;font-size:18px;line-height:1.65}
+.case-metric{display:flex;flex-direction:column;gap:4px;padding:20px 24px;border-left:3px solid var(--accent);background:var(--surface);border-radius:0 10px 10px 0}
+.case-metric strong{font-family:'Instrument Serif',serif;font-weight:400;font-size:36px;line-height:1.1}
+.case-metric span{font-size:15px;color:var(--muted)}
+.case-pics{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:24px}
+.case-pic{margin:0;display:flex;flex-direction:column;gap:10px}
+.case-pic figcaption{font-size:14px;color:var(--muted)}
+.case-pic .case-ph{aspect-ratio:4/3}
+.case-next{all:unset;box-sizing:border-box;display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:24px;width:100%;margin:clamp(24px,4vw,48px) 0 clamp(48px,8vw,96px);padding:32px;border:1px solid var(--line);border-radius:16px;cursor:pointer;transition:border-color .2s ease,box-shadow .3s ease}
+.case-next:hover{border-color:var(--muted);box-shadow:0 24px 52px -24px var(--glass-shadow)}
+.case-next-label{display:block;font-size:13px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin-bottom:8px}
+.case-next-title{display:block;font-family:'Instrument Serif',serif;font-size:clamp(28px,3.4vw,40px);line-height:1.1;color:var(--ink)}
+.case-next:hover .case-next-title{color:var(--accent)}
+.case-next-arrow{display:inline-flex;align-items:center;justify-content:center;width:52px;height:52px;border-radius:999px;background:var(--ink);color:var(--bg)}
+@media (max-width: 760px){.case-sec{grid-template-columns:1fr}.case-nav .case-count{display:none}.case-next{padding:24px}}
+.outcome-list li::marker{color:var(--accent)}
+.a2{background:var(--bg);color:var(--ink);min-height:100vh;transition:background-color .4s ease,color .4s ease}
+.a2 a{color:var(--ink)}
+.case-bar{background:var(--bg)}
+.theme-btn{all:unset;box-sizing:border-box;width:44px;height:44px;border-radius:50%;border:1px solid var(--line);display:inline-flex;align-items:center;justify-content:center;cursor:pointer;color:var(--ink)}
+.theme-btn:hover{border-color:var(--muted)}
+.theme-btn:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+@media (prefers-reduced-motion: reduce){.a2{transition:none}}
+.case-lede{font-size:clamp(20px,2vw,26px);max-width:913px}
+.ch-wrap{overflow-x:auto;border:1px solid var(--line);border-radius:12px}
+.ch-table{width:100%;min-width:620px;border-collapse:collapse;font-size:16px;line-height:1.5}
+.ch-table caption{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap}
+.ch-table th[scope="col"]{text-align:left;padding:14px 18px;background:var(--ink);color:var(--bg);font-size:13px;font-weight:600;letter-spacing:.06em;text-transform:uppercase}
+.ch-table th[scope="rowgroup"]{text-align:left;vertical-align:top;padding:16px 18px;font-weight:600;background:var(--surface);width:24%}
+.ch-table td{vertical-align:top;padding:16px 18px;border-top:1px solid var(--line);color:var(--muted)}
+.ch-table td b{color:var(--ink);font-weight:600}
+.ch-table td.goal{color:var(--ink)}
+.ch-table tbody th,.ch-table tbody td{border-top:1px solid var(--line)}
+.ch-table tbody td + td{border-left:1px solid var(--line)}
+.ch-table tbody th + td{border-left:1px solid var(--line)}
+.case-cta{position:relative;margin:clamp(24px,4vw,48px) 0 0;background:var(--surface);border-radius:24px;padding:72px 24px;display:flex;flex-direction:column;align-items:center;gap:16px;text-align:center}
+.chat-btn{transition:transform .15s ease,border-color .2s ease}
+.chat-btn:active{transform:scale(.95)}
+.chat-btn:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+.copy-email:hover{border-color:var(--ink) !important}
+.a2 .chat-btn:hover{border-color:var(--ink) !important;color:var(--ink)}
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+@media (prefers-reduced-motion: reduce){.chat-btn{transition:none}.chat-btn:active{transform:none}}
+.case-text-gap{margin-top:clamp(28px,5vw,64px)}
+/* Sub-sections inside a case section: a small serif heading with its own bullet list. */
+.case-group{display:flex;flex-direction:column;gap:14px}
+.case-body>.case-group:has(>.case-sub:first-child):not(:first-child){margin-top:clamp(16px,2.5vw,28px)}
+.case-sub{margin:0;font-family:Montserrat,system-ui,sans-serif;font-weight:600;font-size:clamp(18px,1.6vw,20px);line-height:1.35;letter-spacing:-.005em}
+.case-list{margin:0;padding-left:22px;display:flex;flex-direction:column;gap:12px}
+.case-list li::marker{color:var(--accent)}
+.case-note{font-style:italic;color:var(--muted)}
+/* Filmstrip of visuals (same component as the Sync & async case study). */
+.fs{--col:min(1080px,calc(100vw - 2 * clamp(16px,4vw,40px)));--bleed:calc((100vw - var(--col)) / 2);--gut:var(--bleed);--slide:var(--col);--fs-gap:clamp(16px,2vw,28px);min-width:0}
+.fs + .fs{margin-top:clamp(40px,6vw,64px)}
+.fs-theme{margin:0 0 20px;font-family:Montserrat,system-ui,sans-serif;font-weight:600;font-size:clamp(18px,1.6vw,20px);line-height:1.35}
+.fs .fs-strip{margin-inline:calc(-1 * var(--bleed))}
+.fs-strip{position:relative;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;scroll-padding-inline:var(--gut);overscroll-behavior-x:contain;scroll-behavior:smooth;scrollbar-width:none;-webkit-overflow-scrolling:touch;outline:none}
+.fs-strip::-webkit-scrollbar{display:none}
+.fs-strip:focus-visible{box-shadow:inset 0 0 0 2px var(--accent)}
+.fs-track{list-style:none;margin:0;display:flex;align-items:flex-start;gap:var(--fs-gap);width:max-content;padding:4px calc(var(--col) + var(--bleed) - var(--slide)) 8px var(--gut)}
+.fs-frame{flex:none;scroll-snap-align:start;margin:0;width:var(--slide)}
+.fs-media{position:relative;box-sizing:border-box;width:100%;aspect-ratio:16/10;display:flex;align-items:center;justify-content:center;gap:16px;padding:clamp(16px,3vw,32px);background:var(--frame);border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.fs-asset{display:block;min-width:0;max-width:100%;max-height:100%;width:auto;height:auto;border-radius:8px;box-shadow:0 1px 2px rgba(20,23,43,.06),0 12px 32px -12px rgba(20,23,43,.22)}
+.fs-ph{color:var(--muted);font-size:14px;line-height:1.45;text-align:center}
+/* A single visual with the same frame and caption style as a filmstrip slide. */
+.fs-single{margin:0}
+.fs-single .fs-cap{min-height:0}
+.fs-cap b{font-weight:600}
+.fs-bar{margin:20px 0 0;height:2px;background:var(--line);border-radius:2px;overflow:hidden}
+.fs-bar span{display:block;height:100%;background:var(--ink);transform-origin:left center;transition:transform .35s ease}
+.fs-cap{margin:16px 0 0;max-width:60ch;min-height:4.8em;text-align:left}
+.fs-cap .fs-text{margin:0;font-size:17px;line-height:1.55;color:var(--ink)}
+.fs-cap.is-a{animation:fsCapA .16s ease-out}
+.fs-cap.is-b{animation:fsCapB .16s ease-out}
+@keyframes fsCapA{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+@keyframes fsCapB{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+@media (max-width: 640px){
+  .fs{--fs-gap:8px}
+  .fs-media{padding:12px}
+}
+@media (prefers-reduced-motion: reduce){
+  .fs-strip{scroll-behavior:auto}
+  .fs-bar span{transition:none}
+  .fs-cap.is-a,.fs-cap.is-b{animation:none}
+}
+
+.dims{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(260px,100%),1fr));gap:16px;margin:8px 0 0;padding:0;list-style:none}
+.dim{display:flex;flex-direction:column;gap:10px;padding:28px 26px;border-radius:16px;background:var(--surface)}
+.dim h3{margin:0;font-family:Montserrat,system-ui,sans-serif;font-weight:600;font-size:18px;line-height:1.35;color:var(--ink)}
+.dim p{margin:0;font-size:15px;line-height:1.6;color:var(--muted)}
+.dim-head{display:flex;align-items:flex-start;gap:14px}
+.dim-ic{flex:none;display:inline-flex;align-items:center;justify-content:center;width:44px;height:44px;border-radius:12px;background:color-mix(in srgb,var(--accent) 14%,var(--bg));color:var(--accent)}
+.dim-head h3{padding-top:4px}
+</style>
+</helmet>
+<div class="a2" data-theme="{{theme}}" style="font-family: Montserrat, system-ui, sans-serif">
+  <div class="case-bar">
+    <div class="case-nav">
+      <a href="/work/asset-tracking/" class="case-arrow" aria-label="Previous case study: Leading a team to introduce a new asset tracking experience"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"></path></svg></a>
+      <a href="/work/sync-async/" class="case-arrow" aria-label="Next case study: Vision for sync &amp; async collaboration"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18l6-6-6-6"></path></svg></a>
+      <span class="case-count">Case study 1 of 4</span>
+    </div>
+    <a href="/" class="case-arrow" aria-label="Close case study"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg></a>
+  </div>
+  <main class="case-wrap">
+    <header class="case-hero">
+      <p class="case-meta">MIRO · LEADERSHIP · 2026</p>
+      <h1 class="case-title" style="max-width: 856px">Turning search into Miro’s front door for finding, creating and asking</h1>
+      <p class="case-lede">Bringing four overlapping search experiences together into one AI Search box, and getting the Search and AI teams building it together ahead of Miro’s biggest launch moment.</p>
+    </header>
+    <figure class="case-cover">
+      <div class="case-img case-ph">[Cover image]</div>
+    </figure>
+    <section class="case-sec" aria-labelledby="challenge-h">
+      <h2 id="challenge-h" class="case-h">Challenge</h2>
+      <div class="case-body">
+        <p class="case-text">Miro had four overlapping ways to search and no clear front door into its AI, and two teams were building towards it separately.</p>
+        <ul class="case-list outcome-list case-text">
+          <li><b>Fragmented search:</b> Quick Search, Advanced Search, the Omnibar and a Growth AI search bar overlapped in purpose and behaved differently on the dashboard and the canvas.</li>
+          <li><b>Hard to find work:</b> people couldn’t reliably get back to the right board or Space without remembering its exact title.</li>
+          <li><b>No front door to AI:</b> Sidekicks, templates and connected knowledge had no obvious starting point from Home.</li>
+          <li><b>Siloed teams:</b> the Search team had built retrieval and an agent loop that could power Sidekicks, but worked apart from the AI stream.</li>
+          <li><b>Launch risk:</b> the planned Omnibar public beta would have landed around Canvas ’25 with a different AI experience, confusing users at Miro’s biggest launch moment.</li>
+        </ul>
+        <p class="case-text">I was design co-lead alongside a product designer on my team, partnering with the senior PM who owned search and the AI Platform PM.</p>
+      </div>
+    </section>
+    <section class="case-sec" aria-labelledby="solution-h">
+      <h2 id="solution-h" class="case-h">Solution</h2>
+      <div class="case-body">
+        <div class="case-group">
+          <h3 class="case-sub">Learning from real queries</h3>
+          <p class="case-text">We analysed what people actually typed into the Omnibar, first from Mironeers and then corporate users: mostly navigation, then creation, and rarely questions. Interviews and prototype tests probed whether people wanted AI explanations or direct navigation, while engineering and data ran evaluations of routing and answer quality.</p>
+          <figure class="fs-single">
+            <div class="fs-media"><span class="fs-ph">[Visual: query analysis]</span></div>
+          </figure>
+        </div>
+        <div class="case-group">
+          <h3 class="case-sub">Exploring in rounds</h3>
+          <p class="case-text">Across several rounds of exploration, we co-led directions on <b>Find / Create / Ask</b> modes, query suggestions, template previews, hand-off to Sidekicks, and when to move from a dropdown to a full-page view. I contributed sketches, prototypes and the framework the team refined.</p>
+          <figure class="fs-single">
+            <div class="fs-media"><span class="fs-ph">[Visual: Find / Create / Ask explorations]</span></div>
+          </figure>
+        </div>
+        <div class="case-group">
+          <h3 class="case-sub">Aligning the streams before launch</h3>
+          <p class="case-text">I spotted that the Omnibar beta and Canvas ’25 would give users two different AI experiences at the same moment, and escalated it. I brought the AI Platform PM, the search PM and search engineers together so the search technology could serve Sidekicks too, and so AI Search shipped on the same rollout as Canvas ’25.</p>
+        </div>
+        <div class="case-group">
+          <h3 class="case-sub">One AI Search box</h3>
+          <p class="case-text">The team shipped one search box at the top of the Miro dashboard: keyword results always, AI answers layered on where they help, and a path into creating. Key decisions:</p>
+          <ul class="case-list outcome-list case-text">
+            <li><b>Keyword first, AI on top:</b> classic results always appear, so AI adds to search rather than replacing it.</li>
+            <li><b>A clearer name:</b> “Omnibar” became AI Search, to make its purpose plain to users and teams.</li>
+            <li><b>Navigate and create first:</b> V1 focused on navigation and light creation, while Sidekick hand-off and connected-knowledge Q&amp;A stayed in limited beta until reliability and governance were proven.</li>
+            <li><b>Free on paid plans:</b> AI Search uses no AI credits because it mostly retrieves.</li>
+          </ul>
+          <figure class="fs-single">
+            <div class="fs-media"><span class="fs-ph">[Visual: AI Search on the Miro dashboard]</span></div>
+          </figure>
+        </div>
+        <div class="case-group">
+          <h3 class="case-sub">Setting the direction: conversations that continue across surfaces</h3>
+          <p class="case-text">Alongside AI Search, I led conceptual work on how a conversation with Miro should carry across Home, AI Search, Sidekicks and the canvas. AI Search, empty-canvas AI mode, Sidekicks and insights each worked differently, so people had to relearn every surface. Ideas like <b>multiple doors, one room</b>, <b>universal chat history</b> and <b>chat as the spine, canvas as the body</b> gave the Search and AI teams a shared picture of where we needed to get to. I brought them to life in Figma explorations and quick prototypes in Replit, Claude and v0, each with a recorded walkthrough.</p>
+          <figure class="fs-single">
+            <div class="fs-media"><span class="fs-ph">[Visual: Chatting with Miro concepts]</span></div>
+          </figure>
+        </div>
+      </div>
+    </section>
+    <section class="case-sec" aria-labelledby="outcome-h">
+      <h2 id="outcome-h" class="case-h">Outcome</h2>
+      <div class="case-body">
+        <ul class="outcome-list case-text" style="margin: 0; padding-left: 22px; display: flex; flex-direction: column; gap: 12px">
+          <li><b>Public beta in November 2025</b>, followed by <b>general availability on paid plans in March 2026</b>, delivered by the team while I was on maternity leave.</li>
+          <li>Around <b>44k monthly and 11.5k weekly active users</b> by July 2026.</li>
+          <li><b>Natural language took hold:</b> most prompts ran to 5 words or more, so people used it as more than a keyword box.</li>
+          <li><b>Launch coherence:</b> moving the beta to follow Canvas ’25 meant customers met one consistent AI story at launch.</li>
+          <li><b>Shaped what came next:</b> the AI History initiative started from my conversation continuity work, and Sidekick history shipped in January 2026.</li>
+        </ul>
+      </div>
+    </section>
+    <section class="case-sec" aria-labelledby="leadership-h">
+      <h2 id="leadership-h" class="case-h">Leadership highlights</h2>
+      <div class="case-body">
+        <ul class="case-list outcome-list case-text">
+          <li>Looked for the seams: the hardest problem wasn’t the search box, it was two teams and two launches telling users different stories.</li>
+          <li>Player-coach: co-led design with a product designer on my team, contributing sketches, prototypes and frameworks while coaching her through the work.</li>
+          <li>Showed rather than described: prototypes moved the Search and AI conversation faster than documents did.</li>
+          <li>Let data reset ambition: early adoption of ~1% against a ~30% internal benchmark was a useful reminder that internal users aren’t customers.</li>
+        </ul>
+        <p class="case-text case-note">Happy to go deeper in conversation on the search explorations, the conversation continuity vision, and how we aligned the Search and AI teams.</p>
+      </div>
+    </section>
+    <aside class="case-cta" aria-labelledby="cta-h">
+      <h2 id="cta-h" style="margin: 0; font-family: 'Instrument Serif', serif; font-weight: 400; font-size: clamp(36px, 4vw, 48px); line-height: 1.1">Want to hear more about this project?</h2>
+      <p style="margin: 0; max-width: 460px; font-size: 16px; line-height: 1.6; color: var(--muted)">I’d be happy to walk you through the details. Get in touch by email or on LinkedIn.</p>
+      <div style="margin-top: 8px; display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 12px">
+        <button type="button" class="copy-email chat-btn" onClick="{{copyEmail}}" style="display: flex; gap: 10px; align-items: center; border: 1px solid var(--line); background: var(--bg); color: var(--ink); padding: 13px 20px 13px 24px; border-radius: 999px; font: inherit; font-weight: 600; font-size: 15px; cursor: pointer">
+          <span id="email-text">isabellamorehead@gmail.com</span>
+          <span style="display: flex; gap: 6px; align-items: center; padding-left: 10px; border-left: 1px solid var(--line); font-size: 13px; font-weight: 500; color: var(--muted)">
+            <sc-if value="{{copiedOk}}" hint-placeholder-val="{{ false }}"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5L20 7"></path></svg></sc-if>
+            <sc-if value="{{copyIdle}}" hint-placeholder-val="{{ true }}"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="12" height="12" rx="2"></rect><path d="M5 15V5a2 2 0 0 1 2-2h10"></path></svg></sc-if>
+            {{copyLabel}}
+          </span>
+        </button>
+        <span role="status" aria-live="polite" class="sr-only">{{copyStatus}}</span>
+        <a href="https://www.linkedin.com/in/isabella-m-66282882/" class="chat-btn" target="_blank" rel="noopener noreferrer" aria-label="Bella on LinkedIn (opens in a new tab)" title="LinkedIn" style="width: 48px; height: 48px; box-sizing: border-box; display: flex; align-items: center; justify-content: center; border: 1px solid var(--line); background: var(--bg); border-radius: 50%"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M20.45 20.45h-3.56v-5.57c0-1.33-.02-3.04-1.85-3.04-1.85 0-2.14 1.45-2.14 2.94v5.67H9.35V9h3.41v1.56h.05c.48-.9 1.64-1.85 3.37-1.85 3.6 0 4.27 2.37 4.27 5.46v6.28zM5.34 7.43a2.06 2.06 0 1 1 0-4.13 2.06 2.06 0 0 1 0 4.13zM7.12 20.45H3.56V9h3.56v11.45z"></path></svg></a>
+      </div>
+    </aside>
+    <a href="/work/sync-async/" class="case-next" style="text-decoration: none"><span><span class="case-next-label">Next case study</span><span class="case-next-title">Vision for sync &amp; async collaboration</span></span><span class="case-next-arrow"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"></path></svg></span></a>
+  </main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":3600}}'>
+// Solution filmstrips. `at` says where each strip is drawn (stripsNext in renderVals), `name` labels it
+// for screen readers. Slide kinds: ph (placeholder), img, video. `lead` is shown in bold before the caption.
+const STRIPS = [];
+
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    let theme = null;
+    try { theme = window.localStorage.getItem('a2-theme'); } catch (e) {}
+    if (theme !== 'light' && theme !== 'dark') {
+      theme = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+    }
+    this.state = { theme: theme, copied: '', pos: STRIPS.map(() => ({ idx: 0 })) };
+    this.lockUntil = STRIPS.map(() => 0);
+    this.settle = []; this.raf = []; this.stripInView = STRIPS.map(() => false);
+  }
+  componentDidMount() { this.setupStrips(); }
+  // Filmstrips: keep captions in step on resize, and only play the video on the slide in focus
+  // while its strip is on screen (none autoplay when reduced motion is on).
+  setupStrips() {
+    this.onStripResize = () => STRIPS.forEach((_, k) => this.syncStrip(k));
+    window.addEventListener('resize', this.onStripResize);
+    STRIPS.forEach((_, k) => {
+      const s = this.strip(k); if (!s) return;
+      s.querySelectorAll('video').forEach((v) => { v.muted = true; v.loop = true; });
+    });
+    if ('IntersectionObserver' in window) {
+      this.stripObs = new IntersectionObserver((es) => {
+        es.forEach((x) => { const k = Number(x.target.id.replace('fs-strip-', '')); this.stripInView[k] = x.isIntersecting; this.syncMedia(k); });
+      }, { threshold: 0.35 });
+      STRIPS.forEach((_, k) => { const s = this.strip(k); if (s) this.stripObs.observe(s); });
+    } else {
+      this.stripInView = STRIPS.map(() => true);
+    }
+    requestAnimationFrame(() => { this.onStripResize(); STRIPS.forEach((_, k) => this.syncMedia(k)); });
+  }
+  componentDidUpdate() { STRIPS.forEach((_, k) => this.syncMedia(k)); }
+  syncMedia(k) {
+    const s = this.strip(k); if (!s) return;
+    const reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const idx = this.state.pos[k].idx;
+    this.framesEls(k).forEach((el, i) => {
+      el.querySelectorAll('video').forEach((v) => {
+        if (i === idx && this.stripInView[k] && !reduce) { if (v.paused) { const p = v.play(); if (p && p.catch) p.catch(() => {}); } }
+        else if (!v.paused) v.pause();
+      });
+    });
+  }
+  strip(k) { return document.getElementById('fs-strip-' + k); }
+  framesEls(k) { const s = this.strip(k); return s ? Array.from(s.querySelectorAll('.fs-frame')) : []; }
+  // The strip's scroll-padding and the track's left padding share one gutter; computed padding is in px.
+  padStart(s) { const t = s.querySelector('.fs-track'); return t ? parseFloat(getComputedStyle(t).paddingLeft) || 0 : 0; }
+  setIdx(k, idx) {
+    if (this.state.pos[k].idx === idx) return;
+    const pos = this.state.pos.slice(); pos[k] = { idx: idx };
+    this.setState({ pos: pos });
+  }
+  // Pick the slide closest to its snap point, so the caption flips halfway through a swipe
+  // and is already in place when the image settles.
+  syncStrip(k) {
+    if (Date.now() < (this.lockUntil[k] || 0)) return;
+    const s = this.strip(k); if (!s) return;
+    const els = this.framesEls(k); if (!els.length) return;
+    const pad = this.padStart(s), max = s.scrollWidth - s.clientWidth, x = s.scrollLeft;
+    let idx = 0, best = Infinity;
+    els.forEach((el, i) => { const d = Math.abs(Math.min(el.offsetLeft - pad, max) - x); if (d < best - 0.5) { best = d; idx = i; } });
+    if (x >= max - 4) idx = els.length - 1;
+    this.setIdx(k, idx);
+  }
+  goTo(k, i) {
+    const s = this.strip(k); const els = this.framesEls(k); if (!s || !els.length) return;
+    i = Math.max(0, Math.min(els.length - 1, i));
+    const reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    s.scrollTo({ left: els[i].offsetLeft - this.padStart(s), behavior: reduce ? 'auto' : 'smooth' });
+    // While the strip glides to the target, hold the caption on it instead of the slides it passes.
+    this.lockUntil[k] = Date.now() + (reduce ? 0 : 700);
+    this.setIdx(k, i);
+  }
+  // Step from where the strip actually is, so "previous" still moves when the last slides
+  // are parked at the end and can't reach the start edge.
+  step(k, dir) {
+    const s = this.strip(k); const els = this.framesEls(k); if (!s || !els.length) return;
+    const pad = this.padStart(s), x = s.scrollLeft, max = s.scrollWidth - s.clientWidth;
+    if (dir > 0) {
+      const i = els.findIndex((el) => el.offsetLeft - pad > x + 8);
+      if (i < 0 || els[i].offsetLeft - pad > max) { if (x < max - 4) this.goTo(k, els.length - 1); return; }
+      this.goTo(k, i);
+    } else {
+      let i = -1;
+      els.forEach((el, j) => { if (el.offsetLeft - pad < x - 8 && el.offsetLeft - pad <= max) i = j; });
+      this.goTo(k, Math.max(0, i));
+    }
+  }
+  componentWillUnmount() {
+    window.removeEventListener('resize', this.onStripResize);
+    if (this.stripObs) this.stripObs.disconnect();
+    this.raf.forEach((r) => cancelAnimationFrame(r));
+    this.settle.forEach((t) => clearTimeout(t));
+  }
+  async copyEmail() {
+    const el = document.getElementById('email-text');
+    const text = el ? el.textContent.trim() : '';
+    let ok = false;
+    try { await navigator.clipboard.writeText(text); ok = true; } catch (e) {}
+    if (!ok && el) {
+      // Clipboard API can be blocked inside the canvas frame; select the address and try the older copy command.
+      try {
+        const range = document.createRange(); range.selectNodeContents(el);
+        const sel = window.getSelection(); sel.removeAllRanges(); sel.addRange(range);
+        ok = document.execCommand('copy');
+      } catch (e) {}
+    }
+    this.setState({ copied: ok ? 'yes' : 'fail' });
+    clearTimeout(this.copyTimer);
+    this.copyTimer = setTimeout(() => this.setState({ copied: '' }), ok ? 2000 : 4000);
+  }
+  renderVals() {
+    const isDark = this.state.theme === 'dark';
+    const full = (f) => (f.lead ? f.lead + ' ' : '') + f.caption;
+    const strips = STRIPS.map((st, k) => {
+        const n = st.frames.length;
+        const idx = Math.min(this.state.pos[k].idx, n - 1);
+        const cur = st.frames[idx];
+        const name = st.title || st.name || 'Solution visuals';
+        return {
+          at: st.at,
+          sid: 'fs-strip-' + k,
+          title: st.title,
+          groupLabel: name,
+          label: name + ': ' + n + ' slides. Use the left and right arrow keys to move between them.',
+          frames: st.frames.map((f, i) => ({
+            cls: 'fs-frame',
+            aria: 'Slide ' + (i + 1) + ' of ' + n + ': ' + full(f),
+            caption: full(f),
+            zoom: false,
+            isPh: f.kind === 'ph', isImg: f.kind === 'img', isVideo: f.kind === 'video', isVcrop: f.kind === 'vcrop', isPair: f.kind === 'pair', isVideoImg: f.kind === 'videoImg', mediaCls: 'fs-media' + (f.kind === 'pair' || f.canvas ? ' fs-canvas' : ''), vcls: 'vcrop fs-asset' + (f.keepEdge ? ' vcrop-edge' : ''),
+            ph: f.ph || '', src: f.src || '', w: f.w || '', h: f.h || '', alt: f.alt || '',
+            src2: f.src2 || '', w2: f.w2 || '', h2: f.h2 || '', alt2: f.alt2 || ''
+          })),
+          barStyle: 'transform: scaleX(' + ((idx + 1) / n).toFixed(4) + ')',
+          capClass: 'fs-cap ' + (idx % 2 ? 'is-a' : 'is-b'),
+          capLead: cur.lead || '',
+          capText: cur.caption,
+          liveLabel: 'Slide ' + (idx + 1) + ' of ' + n + ': ' + full(cur),
+          onStrip: () => {
+            clearTimeout(this.settle[k]);
+            this.settle[k] = setTimeout(() => { this.lockUntil[k] = 0; this.syncStrip(k); }, 140);
+            if (Date.now() < (this.lockUntil[k] || 0)) return;
+            cancelAnimationFrame(this.raf[k]); this.raf[k] = requestAnimationFrame(() => this.syncStrip(k));
+          },
+          onKey: (e) => {
+            if (e.target !== e.currentTarget) return;
+            const key = e.key;
+            if (key === 'ArrowRight') { e.preventDefault(); this.step(k, 1); }
+            else if (key === 'ArrowLeft') { e.preventDefault(); this.step(k, -1); }
+            else if (key === 'Home') { e.preventDefault(); this.goTo(k, 0); }
+            else if (key === 'End') { e.preventDefault(); this.goTo(k, n - 1); }
+          }
+        };
+      });
+    return {
+      theme: this.state.theme,
+      stripsNext: strips.filter((s) => s.at === 'next'),
+      isDark: isDark,
+      isLight: !isDark,
+      themeLabel: isDark ? 'Switch to light theme' : 'Switch to dark theme',
+      copiedOk: this.state.copied === 'yes',
+      copyIdle: this.state.copied !== 'yes',
+      copyLabel: this.state.copied === 'yes' ? 'Copied!' : (this.state.copied === 'fail' ? 'Press ⌘C to copy' : 'Copy'),
+      copyStatus: this.state.copied === 'yes' ? 'Email address copied to clipboard' : (this.state.copied === 'fail' ? 'Email address selected. Press Command C or Control C to copy.' : ''),
+      copyEmail: () => this.copyEmail(),
+      toggleTheme: () => {
+        const next = isDark ? 'light' : 'dark';
+        try { window.localStorage.setItem('a2-theme', next); } catch (e) {}
+        this.setState({ theme: next });
+      }
+    };
+  }
+}
+</script>
+</body>
+</html>

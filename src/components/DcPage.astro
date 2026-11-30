@@ -1,0 +1,89 @@
+---
+// Renders a page designed in the Portfolio Directions canvas.
+// The first frame is rendered at build time (src/lib/prerender.ts) so the HTML already holds
+// the content for search engines, link previews and no-JS readers; /dc-lite.js then takes over
+// in the browser and makes it interactive (see that file for how it works).
+import { parseDc } from '../lib/dc';
+import { prerender, textOf } from '../lib/prerender';
+
+interface Props {
+  source: string;
+  title?: string;
+  description?: string;
+  /** Share image path (e.g. /media/abc.jpg). Defaults to the first case-study image. */
+  image?: string;
+  imageAlt?: string;
+  /** State to use for the build-time render only (e.g. skip the loading screen). */
+  prerenderState?: Record<string, unknown>;
+  type?: 'website' | 'article';
+}
+
+const { source, title, description, image, imageAlt, prerenderState = {}, type = 'website' } = Astro.props;
+const page = parseDc(source);
+const prerendered = prerender(page, prerenderState);
+
+const ledeMatch = prerendered.match(/<p class="case-lede"[^>]*>([\s\S]*?)<\/p>/);
+const metaDescription = (description || (ledeMatch ? textOf(ledeMatch[1]) : '')).slice(0, 300);
+const pageTitle = title || page.title || 'Bella Morehead';
+
+let shareImage = image;
+let shareAlt = imageAlt;
+if (!shareImage) {
+  const img = prerendered.match(/<img class="case-img"[^>]*src="([^"]+)"[^>]*alt="([^"]*)"/) ||
+    prerendered.match(/<img class="case-img"[^>]*alt="([^"]*)"[^>]*src="([^"]+)"/);
+  if (img) {
+    const srcFirst = img[0].indexOf('src=') < img[0].indexOf('alt=');
+    shareImage = srcFirst ? img[1] : img[2];
+    shareAlt = srcFirst ? img[2] : img[1];
+  }
+}
+// Share images must be absolute URLs; they resolve once `site` is set in astro.config.mjs.
+const absolute = (p?: string) => (p && Astro.site ? new URL(p, Astro.site).href : p);
+const canonical = Astro.site ? new URL(Astro.url.pathname, Astro.site).href : undefined;
+
+const mountScript = `${page.script}
+// Closing a case study: when the reader came straight from the landing page, step back in history so it
+// reappears as they left it (often instantly, from the back/forward cache) instead of loading afresh.
+document.addEventListener('click', function (e) {
+  var a = e.target && e.target.closest ? e.target.closest('a[aria-label="Close case study"]') : null;
+  if (!a || e.defaultPrevented || e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+  try {
+    var r = document.referrer ? new URL(document.referrer) : null;
+    if (r && r.origin === location.origin && r.pathname === '/' && history.length > 1) { e.preventDefault(); history.back(); }
+  } catch (err) {}
+});
+;(function(){
+  var start = function(){
+    window.dcLite.mount(Component, document.getElementById('dc-tpl'), document.getElementById('dc-root'), {});
+  };
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else start();
+})();`;
+---
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>{pageTitle}</title>
+    {metaDescription && <meta name="description" content={metaDescription} />}
+    {canonical && <link rel="canonical" href={canonical} />}
+    <meta property="og:type" content={type} />
+    <meta property="og:site_name" content="Bella Morehead" />
+    <meta property="og:title" content={pageTitle} />
+    {metaDescription && <meta property="og:description" content={metaDescription} />}
+    {canonical && <meta property="og:url" content={canonical} />}
+    {shareImage && <meta property="og:image" content={absolute(shareImage)} />}
+    {shareImage && shareAlt && <meta property="og:image:alt" content={shareAlt} />}
+    <meta name="twitter:card" content={shareImage ? 'summary_large_image' : 'summary'} />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <Fragment set:html={page.head} />
+  </head>
+  <body>
+    <template id="dc-tpl" set:html={page.body}></template>
+    {prerendered
+      ? <div id="dc-root" data-prerendered set:html={prerendered}></div>
+      : <div id="dc-root"><noscript><p style="font-family: system-ui, sans-serif; padding: 24px">This portfolio needs JavaScript turned on to display.</p></noscript></div>}
+    <script is:inline src="/dc-lite.js"></script>
+    <script is:inline set:html={mountScript}></script>
+  </body>
+</html>
