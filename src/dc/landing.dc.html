@@ -294,7 +294,13 @@ body{margin:0}
 @media (max-width: 390px){.stack-wrap{zoom:.88}}
 @media (max-width: 360px){.stack-wrap{zoom:.8}}
 @media (max-width: 330px){.stack-wrap{zoom:.74}}
-@media (prefers-reduced-motion: reduce){.a2,.a2-header,.a2-header .bar,.card,.stack-wrap .polaroid{transition:none}.polaroid{animation:none}}
+/* On load the polaroids sit as one neat stack, then deal out to their places (once the intro hands over). */
+@keyframes pol-spread{from{transform:translate(0,6px) rotate(calc(var(--r) * .25))}}
+.a2:not(.is-loading):not(.is-handoff) .stack-wrap .polaroid{animation:pol-spread .9s cubic-bezier(.22,1,.36,1) .55s backwards}
+.a2:not(.is-loading):not(.is-handoff) .stack-wrap .polaroid:nth-of-type(2){animation-delay:.63s}
+.a2:not(.is-loading):not(.is-handoff) .stack-wrap .polaroid:nth-of-type(3){animation-delay:.71s}
+.a2:not(.is-loading):not(.is-handoff) .stack-wrap .polaroid:nth-of-type(4){animation-delay:.79s}
+@media (prefers-reduced-motion: reduce){.a2,.a2-header,.a2-header .bar,.card,.stack-wrap .polaroid{transition:none}.polaroid,.a2 .stack-wrap .polaroid{animation:none !important}}
 /* Dark grey cover in both themes, with its own light-on-dark colours for the text, chip and dots. */
 .cm-cover{position:relative;container-type:inline-size;aspect-ratio:16/9;overflow:hidden;border:1px solid var(--line);border-radius:12px;--ink:#F2F0EA;--muted:#B4B7C6;--line:rgba(242,240,234,.14);--dot:rgba(242,240,234,.09);--bg:#24262D;--accent:#F0805A;--glass-shadow:rgba(0,0,0,.6);background:#2F3137}
 .cm-cover::before{content:"";position:absolute;inset:0;background-image:radial-gradient(var(--dot) 1px,transparent 1px);background-size:18px 18px;opacity:.9}
