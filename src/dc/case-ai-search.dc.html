@@ -129,6 +129,17 @@ body{margin:0}
 .dim-head{display:flex;align-items:flex-start;gap:14px}
 .dim-ic{flex:none;display:inline-flex;align-items:center;justify-content:center;width:44px;height:44px;border-radius:12px;background:color-mix(in srgb,var(--accent) 14%,var(--bg));color:var(--accent)}
 .dim-head h3{padding-top:4px}
+.fs-stage{position:relative}
+.fs-nav{all:unset;box-sizing:border-box;position:absolute;top:4px;bottom:8px;z-index:2;width:max(var(--bleed),72px);display:flex;align-items:center;justify-content:center;cursor:pointer}
+.fs-nav.prev{left:calc(-1 * var(--bleed))}
+.fs-nav.next{right:calc(-1 * var(--bleed))}
+.fs-nav[disabled]{display:none}
+.fs-arrow{display:inline-flex;align-items:center;justify-content:center;width:48px;height:48px;border-radius:999px;border:1px solid var(--line);background:var(--bg);color:var(--ink);box-shadow:0 8px 24px -10px rgba(0,0,0,.35);opacity:0;scale:.9;transition:opacity .2s ease,scale .2s ease,border-color .2s ease}
+.fs-nav:hover .fs-arrow,.fs-nav:focus-visible .fs-arrow{opacity:1;scale:1}
+.fs-nav:hover .fs-arrow{border-color:var(--muted)}
+.fs-nav:focus-visible .fs-arrow{outline:2px solid var(--accent);outline-offset:2px}
+@media (hover: none){.fs-nav{display:none}}
+@media (prefers-reduced-motion: reduce){.fs-arrow{transition:none}}
 </style>
 </helmet>
 <div class="a2" data-theme="{{theme}}" style="font-family: Montserrat, system-ui, sans-serif">
@@ -166,6 +177,31 @@ body{margin:0}
     <section class="case-sec" aria-labelledby="vision-h">
       <h2 id="vision-h" class="case-h">Vision</h2>
       <div class="case-body">
+        <sc-for list="{{stripsVision}}" as="st" hint-placeholder-count="1">
+        <div class="fs" role="group" aria-label="{{st.groupLabel}}">
+          <sc-if value="{{st.title}}" hint-placeholder-val="{{ false }}"><h3 class="fs-theme">{{st.title}}</h3></sc-if>
+          <div class="fs-stage"><div class="fs-strip" id="{{st.sid}}" tabindex="0" role="region" aria-roledescription="filmstrip" aria-label="{{st.label}}" onKeyDown="{{st.onKey}}" onScroll="{{st.onStrip}}">
+            <ol class="fs-track">
+              <sc-for list="{{st.frames}}" as="fr" hint-placeholder-count="4">
+                <li class="{{fr.cls}}" aria-label="{{fr.aria}}" data-title="{{fr.caption}}">
+                  <div class="{{fr.mediaCls}}">
+                    <sc-if value="{{fr.zoom}}" hint-placeholder-val="{{ true }}"><button type="button" class="zoom-btn" aria-label="Open full screen"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 3h6v6"></path><path d="M9 21H3v-6"></path><path d="M21 3l-7 7"></path><path d="M3 21l7-7"></path></svg></button></sc-if>
+                    <sc-if value="{{fr.isPh}}" hint-placeholder-val="{{ false }}"><span class="fs-ph">{{fr.ph}}</span></sc-if>
+                    <sc-if value="{{fr.isImg}}" hint-placeholder-val="{{ true }}"><img class="fs-asset" src="{{fr.src}}" width="{{fr.w}}" height="{{fr.h}}" loading="lazy" alt="{{fr.alt}}"></sc-if>
+                    <sc-if value="{{fr.isVideo}}" hint-placeholder-val="{{ false }}"><video class="fs-asset" src="{{fr.src}}" width="{{fr.w}}" height="{{fr.h}}" muted loop playsinline preload="metadata" aria-label="{{fr.alt}}"></video></sc-if>
+                    <sc-if value="{{fr.isVcrop}}" hint-placeholder-val="{{ false }}"><div class="{{fr.vcls}}"><video src="{{fr.src}}" width="{{fr.w}}" height="{{fr.h}}" muted loop playsinline preload="metadata" aria-label="{{fr.alt}}"></video></div></sc-if>
+                    <sc-if value="{{fr.isVideoImg}}" hint-placeholder-val="{{ false }}"><div class="fs-mix"><video class="fs-asset" src="{{fr.src}}" width="{{fr.w}}" height="{{fr.h}}" muted loop playsinline preload="metadata" aria-label="{{fr.alt}}"></video><img class="fs-asset fs-flat" src="{{fr.src2}}" width="{{fr.w2}}" height="{{fr.h2}}" loading="lazy" alt="{{fr.alt2}}"></div></sc-if>
+                    <sc-if value="{{fr.isPair}}" hint-placeholder-val="{{ false }}"><div class="fs-pair"><img class="fs-asset" src="{{fr.src}}" width="{{fr.w}}" height="{{fr.h}}" loading="lazy" alt="{{fr.alt}}"><img class="fs-asset" src="{{fr.src2}}" width="{{fr.w2}}" height="{{fr.h2}}" loading="lazy" alt="{{fr.alt2}}"></div></sc-if>
+                  </div>
+                </li>
+              </sc-for>
+            </ol>
+          </div><button type="button" class="fs-nav prev" aria-label="Previous slide" aria-controls="{{st.sid}}" disabled="{{st.atStart}}" onClick="{{st.onPrev}}"><span class="fs-arrow"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"></path></svg></span></button><button type="button" class="fs-nav next" aria-label="Next slide" aria-controls="{{st.sid}}" disabled="{{st.atEnd}}" onClick="{{st.onNext}}"><span class="fs-arrow"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18l6-6-6-6"></path></svg></span></button></div>
+          <div class="fs-bar" aria-hidden="true"><span style="{{st.barStyle}}"></span></div>
+          <div class="{{st.capClass}}" aria-hidden="true"><p class="fs-text"><sc-if value="{{st.capLead}}" hint-placeholder-val="{{ false }}"><b>{{st.capLead}}</b> </sc-if>{{st.capText}}</p></div>
+          <p class="sr-only" role="status" aria-live="polite">{{st.liveLabel}}</p>
+        </div>
+        </sc-for>
         <div class="case-group">
           <h3 class="case-sub">Aligning the streams before launch</h3>
           <p class="case-text">I spotted that the Omnibar beta and Canvas ’25 would give users two different AI experiences at the same moment, and escalated it. I brought the AI Platform PM, the search PM and search engineers together so the search technology could serve Sidekicks too, and so AI Search shipped on the same rollout as Canvas ’25.</p>
@@ -220,7 +256,17 @@ body{margin:0}
 <script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":3600}}'>
 // Solution filmstrips. `at` says where each strip is drawn (stripsNext in renderVals), `name` labels it
 // for screen readers. Slide kinds: ph (placeholder), img, video. `lead` is shown in bold before the caption.
-const STRIPS = [];
+const STRIPS = [
+  {
+    at: 'vision', name: 'Vision visuals',
+    title: '',
+    frames: [
+      { kind: 'ph', ph: '[Visual 1]', caption: 'Caption for visual 1' },
+      { kind: 'ph', ph: '[Visual 2]', caption: 'Caption for visual 2' },
+      { kind: 'ph', ph: '[Visual 3]', caption: 'Caption for visual 3' }
+    ]
+  }
+];
 
 class Component extends DCLogic {
   constructor(props) {
@@ -368,6 +414,10 @@ class Component extends DCLogic {
             if (Date.now() < (this.lockUntil[k] || 0)) return;
             cancelAnimationFrame(this.raf[k]); this.raf[k] = requestAnimationFrame(() => this.syncStrip(k));
           },
+          atStart: idx === 0,
+          atEnd: idx === n - 1,
+          onPrev: () => this.step(k, -1),
+          onNext: () => this.step(k, 1),
           onKey: (e) => {
             if (e.target !== e.currentTarget) return;
             const key = e.key;
@@ -381,6 +431,7 @@ class Component extends DCLogic {
     return {
       theme: this.state.theme,
       stripsNext: strips.filter((s) => s.at === 'next'),
+      stripsVision: strips.filter((s) => s.at === 'vision'),
       isDark: isDark,
       isLight: !isDark,
       themeLabel: isDark ? 'Switch to light theme' : 'Switch to dark theme',
