@@ -93,6 +93,51 @@ body{margin:0}
 .ph-tag{position:absolute;top:12px;left:12px;padding:4px 10px;border-radius:999px;background:var(--bg);border:1px solid var(--line);font-size:12px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
 .sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
 @media (prefers-reduced-motion: reduce){.chat-btn{transition:none}.chat-btn:active{transform:none}}
+/* Filmstrip of visuals (same component as the Sync & async case study). */
+.fs{--col:min(1080px,calc(100vw - 2 * clamp(16px,4vw,40px)));--bleed:calc((100vw - var(--col)) / 2);--gut:var(--bleed);--slide:var(--col);--fs-gap:clamp(16px,2vw,28px);min-width:0}
+.fs + .fs{margin-top:clamp(40px,6vw,64px)}
+.fs-theme{margin:0 0 20px;font-family:Montserrat,system-ui,sans-serif;font-weight:600;font-size:clamp(18px,1.6vw,20px);line-height:1.35}
+.fs .fs-strip{margin-inline:calc(-1 * var(--bleed))}
+.fs-strip{position:relative;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;scroll-padding-inline:var(--gut);overscroll-behavior-x:contain;scroll-behavior:smooth;scrollbar-width:none;-webkit-overflow-scrolling:touch;outline:none}
+.fs-strip::-webkit-scrollbar{display:none}
+.fs-strip:focus-visible{box-shadow:inset 0 0 0 2px var(--accent)}
+.fs-track{list-style:none;margin:0;display:flex;align-items:flex-start;gap:var(--fs-gap);width:max-content;padding:4px calc(var(--col) + var(--bleed) - var(--slide)) 8px var(--gut)}
+.fs-frame{flex:none;scroll-snap-align:start;margin:0;width:var(--slide)}
+.fs-media{position:relative;box-sizing:border-box;width:100%;aspect-ratio:16/10;display:flex;align-items:center;justify-content:center;gap:16px;padding:clamp(16px,3vw,32px);background:var(--frame);border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.fs-asset{display:block;min-width:0;max-width:100%;max-height:100%;width:auto;height:auto;border-radius:8px;box-shadow:0 1px 2px rgba(20,23,43,.06),0 12px 32px -12px rgba(20,23,43,.22)}
+.fs-ph{color:var(--muted);font-size:14px;line-height:1.45;text-align:center}
+/* A single visual with the same frame and caption style as a filmstrip slide. */
+.fs-single{margin:0}
+.fs-single .fs-cap{min-height:0}
+.fs-cap b{font-weight:600}
+.fs-bar{margin:20px 0 0;height:2px;background:var(--line);border-radius:2px;overflow:hidden}
+.fs-bar span{display:block;height:100%;background:var(--ink);transform-origin:left center;transition:transform .35s ease}
+.fs-cap{margin:16px 0 0;max-width:60ch;min-height:4.8em;text-align:left}
+.fs-cap .fs-text{margin:0;font-size:17px;line-height:1.55;color:var(--ink)}
+.fs-cap.is-a{animation:fsCapA .16s ease-out}
+.fs-cap.is-b{animation:fsCapB .16s ease-out}
+@keyframes fsCapA{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+@keyframes fsCapB{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+@media (max-width: 640px){
+  .fs{--fs-gap:8px}
+  .fs-media{padding:12px}
+}
+@media (prefers-reduced-motion: reduce){
+  .fs-strip{scroll-behavior:auto}
+  .fs-bar span{transition:none}
+  .fs-cap.is-a,.fs-cap.is-b{animation:none}
+}
+.fs-stage{position:relative}
+.fs-nav{all:unset;box-sizing:border-box;position:absolute;top:4px;bottom:8px;z-index:2;width:max(var(--bleed),72px);display:flex;align-items:center;justify-content:center;cursor:pointer}
+.fs-nav.prev{left:calc(-1 * var(--bleed))}
+.fs-nav.next{right:calc(-1 * var(--bleed))}
+.fs-nav[disabled]{display:none}
+.fs-arrow{display:inline-flex;align-items:center;justify-content:center;width:48px;height:48px;border-radius:999px;border:1px solid var(--line);background:var(--bg);color:var(--ink);box-shadow:0 8px 24px -10px rgba(0,0,0,.35);opacity:0;scale:.9;transition:opacity .2s ease,scale .2s ease,border-color .2s ease}
+.fs-nav:hover .fs-arrow,.fs-nav:focus-visible .fs-arrow{opacity:1;scale:1}
+.fs-nav:hover .fs-arrow{border-color:var(--muted)}
+.fs-nav:focus-visible .fs-arrow{outline:2px solid var(--accent);outline-offset:2px}
+@media (hover: none){.fs-nav{display:none}}
+@media (prefers-reduced-motion: reduce){.fs-arrow{transition:none}}
 </style>
 </helmet>
 <div class="a2" data-theme="{{theme}}" style="font-family: Montserrat, system-ui, sans-serif">
@@ -145,18 +190,31 @@ body{margin:0}
     <section class="case-sec" aria-labelledby="solution-h">
       <h2 id="solution-h" class="case-h">Solution</h2>
       <div class="case-body">
-        <figure class="case-pic">
-          <img class="case-img" src="/media/asset-tracking-categorisation.gif?v=2" width="1280" height="894" loading="lazy" alt="Verizon Connect Reveal Live Map on desktop and the mobile app, with vehicles and assets shown as distinct coloured icons by category and status, an Updates in Live Map tour explaining the new Powered and Non-Powered Asset icons, and a JCB Excavator selected on the phone showing its live location and route history">
-          <figcaption>Identifiable asset categorization for live tracking and route history on the Live Map</figcaption>
-        </figure>
-        <figure class="case-pic">
-          <img class="case-img" src="/media/asset-tracking-alerts-battery.webp" width="1861" height="1114" loading="lazy" alt="Verizon Connect Reveal Live Map with a JCB Excavator details card showing its last update, address, odometer and an asset tracker battery at 83%, beside two phone screens for Generator_01: one listing recent geofence alerts and nearby assets, the other showing asset details including battery at 90% with 3 years 15 days remaining">
-          <figcaption>Asset activity alerts and live battery life data in context</figcaption>
-        </figure>
-        <figure class="case-pic">
-          <img class="case-img" src="/media/asset-tracking-utilisation.webp?v=3" width="1603" height="1061" loading="lazy" alt="Verizon Connect Reveal Utilization report on desktop and mobile web, with totals for time moved, distance and engine-on time, a per-asset table by date and driver, and export, schedule, print and email options; beside it the mobile app shows a JCB Excavator's utilization this week against last week for engine-on time, idling, distance and time moved">
-          <figcaption>Asset utilization reporting and insights to understand how the asset / vehicle was used over time</figcaption>
-        </figure>
+        <sc-for list="{{stripsSolution}}" as="st" hint-placeholder-count="1">
+        <div class="fs" role="group" aria-label="{{st.groupLabel}}">
+          <sc-if value="{{st.title}}" hint-placeholder-val="{{ false }}"><h3 class="fs-theme">{{st.title}}</h3></sc-if>
+          <div class="fs-stage"><div class="fs-strip" id="{{st.sid}}" tabindex="0" role="region" aria-roledescription="filmstrip" aria-label="{{st.label}}" onKeyDown="{{st.onKey}}" onScroll="{{st.onStrip}}">
+            <ol class="fs-track">
+              <sc-for list="{{st.frames}}" as="fr" hint-placeholder-count="4">
+                <li class="{{fr.cls}}" aria-label="{{fr.aria}}" data-title="{{fr.caption}}">
+                  <div class="{{fr.mediaCls}}">
+                    <sc-if value="{{fr.zoom}}" hint-placeholder-val="{{ true }}"><button type="button" class="zoom-btn" aria-label="Open full screen"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 3h6v6"></path><path d="M9 21H3v-6"></path><path d="M21 3l-7 7"></path><path d="M3 21l7-7"></path></svg></button></sc-if>
+                    <sc-if value="{{fr.isPh}}" hint-placeholder-val="{{ false }}"><span class="fs-ph">{{fr.ph}}</span></sc-if>
+                    <sc-if value="{{fr.isImg}}" hint-placeholder-val="{{ true }}"><img class="fs-asset" src="{{fr.src}}" width="{{fr.w}}" height="{{fr.h}}" loading="lazy" alt="{{fr.alt}}"></sc-if>
+                    <sc-if value="{{fr.isVideo}}" hint-placeholder-val="{{ false }}"><video class="fs-asset" src="{{fr.src}}" width="{{fr.w}}" height="{{fr.h}}" muted loop playsinline preload="metadata" aria-label="{{fr.alt}}"></video></sc-if>
+                    <sc-if value="{{fr.isVcrop}}" hint-placeholder-val="{{ false }}"><div class="{{fr.vcls}}"><video src="{{fr.src}}" width="{{fr.w}}" height="{{fr.h}}" muted loop playsinline preload="metadata" aria-label="{{fr.alt}}"></video></div></sc-if>
+                    <sc-if value="{{fr.isVideoImg}}" hint-placeholder-val="{{ false }}"><div class="fs-mix"><video class="fs-asset" src="{{fr.src}}" width="{{fr.w}}" height="{{fr.h}}" muted loop playsinline preload="metadata" aria-label="{{fr.alt}}"></video><img class="fs-asset fs-flat" src="{{fr.src2}}" width="{{fr.w2}}" height="{{fr.h2}}" loading="lazy" alt="{{fr.alt2}}"></div></sc-if>
+                    <sc-if value="{{fr.isPair}}" hint-placeholder-val="{{ false }}"><div class="fs-pair"><img class="fs-asset" src="{{fr.src}}" width="{{fr.w}}" height="{{fr.h}}" loading="lazy" alt="{{fr.alt}}"><img class="fs-asset" src="{{fr.src2}}" width="{{fr.w2}}" height="{{fr.h2}}" loading="lazy" alt="{{fr.alt2}}"></div></sc-if>
+                  </div>
+                </li>
+              </sc-for>
+            </ol>
+          </div><button type="button" class="fs-nav prev" aria-label="Previous slide" aria-controls="{{st.sid}}" disabled="{{st.atStart}}" onClick="{{st.onPrev}}"><span class="fs-arrow"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"></path></svg></span></button><button type="button" class="fs-nav next" aria-label="Next slide" aria-controls="{{st.sid}}" disabled="{{st.atEnd}}" onClick="{{st.onNext}}"><span class="fs-arrow"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18l6-6-6-6"></path></svg></span></button></div>
+          <div class="fs-bar" aria-hidden="true"><span style="{{st.barStyle}}"></span></div>
+          <div class="{{st.capClass}}" aria-hidden="true"><p class="fs-text"><sc-if value="{{st.capLead}}" hint-placeholder-val="{{ false }}"><b>{{st.capLead}}</b> </sc-if>{{st.capText}}</p></div>
+          <p class="sr-only" role="status" aria-live="polite">{{st.liveLabel}}</p>
+        </div>
+        </sc-for>
       </div>
     </section>
     <section class="case-sec" aria-labelledby="outcome-h">
@@ -192,6 +250,20 @@ body{margin:0}
 </div>
 </x-dc>
 <script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":3600}}'>
+// Solution filmstrips. `at` says where each strip is drawn (stripsSolution in renderVals), `name` labels it
+// for screen readers. Slide kinds: ph (placeholder), img, video. `lead` is shown in bold before the caption.
+const STRIPS = [
+  {
+    at: 'solution', name: 'Solution visuals',
+    title: '',
+    frames: [
+      { kind: 'img', src: '/media/asset-tracking-categorisation.gif?v=2', w: 1280, h: 894, alt: 'Verizon Connect Reveal Live Map on desktop and the mobile app, with vehicles and assets shown as distinct coloured icons by category and status, an Updates in Live Map tour explaining the new Powered and Non-Powered Asset icons, and a JCB Excavator selected on the phone showing its live location and route history', caption: 'Identifiable asset categorization for live tracking and route history on the Live Map' },
+      { kind: 'img', src: '/media/asset-tracking-alerts-battery.webp', w: 1861, h: 1114, alt: 'Verizon Connect Reveal Live Map with a JCB Excavator details card showing its last update, address, odometer and an asset tracker battery at 83%, beside two phone screens for Generator_01: one listing recent geofence alerts and nearby assets, the other showing asset details including battery at 90% with 3 years 15 days remaining', caption: 'Asset activity alerts and live battery life data in context' },
+      { kind: 'img', src: '/media/asset-tracking-utilisation.webp?v=3', w: 1603, h: 1061, alt: 'Verizon Connect Reveal Utilization report on desktop and mobile web, with totals for time moved, distance and engine-on time, a per-asset table by date and driver, and export, schedule, print and email options; beside it the mobile app shows a JCB Excavator’s utilization this week against last week for engine-on time, idling, distance and time moved', caption: 'Asset utilization reporting and insights to understand how the asset / vehicle was used over time' }
+    ]
+  }
+];
+
 class Component extends DCLogic {
   constructor(props) {
     super(props);
@@ -200,7 +272,92 @@ class Component extends DCLogic {
     if (theme !== 'light' && theme !== 'dark') {
       theme = 'light'; // Light by default; the toggle's choice is remembered across pages.
     }
-    this.state = { theme: theme, copied: '' };
+    this.state = { theme: theme, copied: '', pos: STRIPS.map(() => ({ idx: 0 })) };
+    this.lockUntil = STRIPS.map(() => 0);
+    this.settle = []; this.raf = []; this.stripInView = STRIPS.map(() => false);
+  }
+  componentDidMount() { this.setupStrips(); }
+  // Filmstrips: keep captions in step on resize, and only play the video on the slide in focus
+  // while its strip is on screen (none autoplay when reduced motion is on).
+  setupStrips() {
+    this.onStripResize = () => STRIPS.forEach((_, k) => this.syncStrip(k));
+    window.addEventListener('resize', this.onStripResize);
+    STRIPS.forEach((_, k) => {
+      const s = this.strip(k); if (!s) return;
+      s.querySelectorAll('video').forEach((v) => { v.muted = true; v.loop = true; });
+    });
+    if ('IntersectionObserver' in window) {
+      this.stripObs = new IntersectionObserver((es) => {
+        es.forEach((x) => { const k = Number(x.target.id.replace('fs-strip-', '')); this.stripInView[k] = x.isIntersecting; this.syncMedia(k); });
+      }, { threshold: 0.35 });
+      STRIPS.forEach((_, k) => { const s = this.strip(k); if (s) this.stripObs.observe(s); });
+    } else {
+      this.stripInView = STRIPS.map(() => true);
+    }
+    requestAnimationFrame(() => { this.onStripResize(); STRIPS.forEach((_, k) => this.syncMedia(k)); });
+  }
+  componentDidUpdate() { STRIPS.forEach((_, k) => this.syncMedia(k)); }
+  syncMedia(k) {
+    const s = this.strip(k); if (!s) return;
+    const reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const idx = this.state.pos[k].idx;
+    this.framesEls(k).forEach((el, i) => {
+      el.querySelectorAll('video').forEach((v) => {
+        if (i === idx && this.stripInView[k] && !reduce) { if (v.paused) { const p = v.play(); if (p && p.catch) p.catch(() => {}); } }
+        else if (!v.paused) v.pause();
+      });
+    });
+  }
+  strip(k) { return document.getElementById('fs-strip-' + k); }
+  framesEls(k) { const s = this.strip(k); return s ? Array.from(s.querySelectorAll('.fs-frame')) : []; }
+  // The strip's scroll-padding and the track's left padding share one gutter; computed padding is in px.
+  padStart(s) { const t = s.querySelector('.fs-track'); return t ? parseFloat(getComputedStyle(t).paddingLeft) || 0 : 0; }
+  setIdx(k, idx) {
+    if (this.state.pos[k].idx === idx) return;
+    const pos = this.state.pos.slice(); pos[k] = { idx: idx };
+    this.setState({ pos: pos });
+  }
+  // Pick the slide closest to its snap point, so the caption flips halfway through a swipe
+  // and is already in place when the image settles.
+  syncStrip(k) {
+    if (Date.now() < (this.lockUntil[k] || 0)) return;
+    const s = this.strip(k); if (!s) return;
+    const els = this.framesEls(k); if (!els.length) return;
+    const pad = this.padStart(s), max = s.scrollWidth - s.clientWidth, x = s.scrollLeft;
+    let idx = 0, best = Infinity;
+    els.forEach((el, i) => { const d = Math.abs(Math.min(el.offsetLeft - pad, max) - x); if (d < best - 0.5) { best = d; idx = i; } });
+    if (x >= max - 4) idx = els.length - 1;
+    this.setIdx(k, idx);
+  }
+  goTo(k, i) {
+    const s = this.strip(k); const els = this.framesEls(k); if (!s || !els.length) return;
+    i = Math.max(0, Math.min(els.length - 1, i));
+    const reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    s.scrollTo({ left: els[i].offsetLeft - this.padStart(s), behavior: reduce ? 'auto' : 'smooth' });
+    // While the strip glides to the target, hold the caption on it instead of the slides it passes.
+    this.lockUntil[k] = Date.now() + (reduce ? 0 : 700);
+    this.setIdx(k, i);
+  }
+  // Step from where the strip actually is, so "previous" still moves when the last slides
+  // are parked at the end and can't reach the start edge.
+  step(k, dir) {
+    const s = this.strip(k); const els = this.framesEls(k); if (!s || !els.length) return;
+    const pad = this.padStart(s), x = s.scrollLeft, max = s.scrollWidth - s.clientWidth;
+    if (dir > 0) {
+      const i = els.findIndex((el) => el.offsetLeft - pad > x + 8);
+      if (i < 0 || els[i].offsetLeft - pad > max) { if (x < max - 4) this.goTo(k, els.length - 1); return; }
+      this.goTo(k, i);
+    } else {
+      let i = -1;
+      els.forEach((el, j) => { if (el.offsetLeft - pad < x - 8 && el.offsetLeft - pad <= max) i = j; });
+      this.goTo(k, Math.max(0, i));
+    }
+  }
+  componentWillUnmount() {
+    window.removeEventListener('resize', this.onStripResize);
+    if (this.stripObs) this.stripObs.disconnect();
+    this.raf.forEach((r) => cancelAnimationFrame(r));
+    this.settle.forEach((t) => clearTimeout(t));
   }
   async copyEmail() {
     const el = document.getElementById('email-text');
@@ -221,8 +378,56 @@ class Component extends DCLogic {
   }
   renderVals() {
     const isDark = this.state.theme === 'dark';
+    const full = (f) => (f.lead ? f.lead + ' ' : '') + f.caption;
+    const strips = STRIPS.map((st, k) => {
+        const n = st.frames.length;
+        const idx = Math.min(this.state.pos[k].idx, n - 1);
+        const cur = st.frames[idx];
+        const name = st.title || st.name || 'Solution visuals';
+        return {
+          at: st.at,
+          sid: 'fs-strip-' + k,
+          title: st.title,
+          groupLabel: name,
+          label: name + ': ' + n + ' slides. Use the left and right arrow keys to move between them.',
+          frames: st.frames.map((f, i) => ({
+            cls: 'fs-frame',
+            aria: 'Slide ' + (i + 1) + ' of ' + n + ': ' + full(f),
+            caption: full(f),
+            zoom: false,
+            isPh: f.kind === 'ph', isImg: f.kind === 'img', isVideo: f.kind === 'video', isVcrop: f.kind === 'vcrop', isPair: f.kind === 'pair', isVideoImg: f.kind === 'videoImg', mediaCls: 'fs-media' + (f.kind === 'pair' || f.canvas ? ' fs-canvas' : ''), vcls: 'vcrop fs-asset' + (f.keepEdge ? ' vcrop-edge' : ''),
+            ph: f.ph || '', src: f.src || '', w: f.w || '', h: f.h || '', alt: f.alt || '',
+            src2: f.src2 || '', w2: f.w2 || '', h2: f.h2 || '', alt2: f.alt2 || ''
+          })),
+          barStyle: 'transform: scaleX(' + ((idx + 1) / n).toFixed(4) + ')',
+          capClass: 'fs-cap ' + (idx % 2 ? 'is-a' : 'is-b'),
+          capLead: cur.lead || '',
+          capText: cur.caption,
+          liveLabel: 'Slide ' + (idx + 1) + ' of ' + n + ': ' + full(cur),
+          onStrip: () => {
+            clearTimeout(this.settle[k]);
+            this.settle[k] = setTimeout(() => { this.lockUntil[k] = 0; this.syncStrip(k); }, 140);
+            if (Date.now() < (this.lockUntil[k] || 0)) return;
+            cancelAnimationFrame(this.raf[k]); this.raf[k] = requestAnimationFrame(() => this.syncStrip(k));
+          },
+          atStart: idx === 0,
+          atEnd: idx === n - 1,
+          onPrev: () => this.step(k, -1),
+          onNext: () => this.step(k, 1),
+          onKey: (e) => {
+            if (e.target !== e.currentTarget) return;
+            const key = e.key;
+            if (key === 'ArrowRight') { e.preventDefault(); this.step(k, 1); }
+            else if (key === 'ArrowLeft') { e.preventDefault(); this.step(k, -1); }
+            else if (key === 'Home') { e.preventDefault(); this.goTo(k, 0); }
+            else if (key === 'End') { e.preventDefault(); this.goTo(k, n - 1); }
+          }
+        };
+      });
     return {
       theme: this.state.theme,
+      stripsNext: strips.filter((s) => s.at === 'next'),
+      stripsSolution: strips.filter((s) => s.at === 'solution'),
       isDark: isDark,
       isLight: !isDark,
       themeLabel: isDark ? 'Switch to light theme' : 'Switch to dark theme',
