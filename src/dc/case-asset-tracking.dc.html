@@ -138,6 +138,10 @@ body{margin:0}
 .fs-nav:focus-visible .fs-arrow{outline:2px solid var(--accent);outline-offset:2px}
 @media (hover: none){.fs-nav{display:none}}
 @media (prefers-reduced-motion: reduce){.fs-arrow{transition:none}}
+/* Solution visuals fill their frame edge to edge (the screenshots have white backgrounds, so the frame is white too). */
+.fs .fs-media{padding:0;background:#fff}
+.fs .fs-asset{width:100%;height:100%;max-width:none;max-height:none;object-fit:contain;border-radius:0;box-shadow:none}
+.fs .fs-media:has(img[src*="categorisation"]){background:#fbfbfb}
 </style>
 </helmet>
 <div class="a2" data-theme="{{theme}}" style="font-family: Montserrat, system-ui, sans-serif">
