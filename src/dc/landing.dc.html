@@ -95,7 +95,7 @@ body{margin:0}
 .case-wrap{max-width:1040px;margin:0 auto;padding:0 clamp(16px,4vw,40px)}
 .case-hero{padding:clamp(48px,8vw,96px) 0 40px;display:flex;flex-direction:column;gap:16px;max-width:820px}
 .case-meta{margin:0;font-size:13px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
-.case-title{margin:0;font-family:'Instrument Serif',serif;font-weight:400;font-size:clamp(44px,6vw,76px);line-height:1.02;letter-spacing:-.01em}
+.case-title{overflow-wrap:break-word;text-wrap:balance;margin:0;font-family:'Instrument Serif',serif;font-weight:400;font-size:clamp(44px,6vw,76px);line-height:1.02;letter-spacing:-.01em}
 .case-lede{margin:0;font-size:clamp(18px,1.6vw,21px);line-height:1.55;color:var(--muted)}
 .case-cover{margin:0 0 clamp(56px,8vw,96px)}
 .case-img{display:block;width:100%;height:auto;border:1px solid var(--line);border-radius:12px;background:var(--ph)}
@@ -289,13 +289,18 @@ body{margin:0}
 @media (max-width: 760px){.snap-slide,.snap-slide.wide{grid-template-columns:1fr;align-items:start}.snap-media{min-height:200px;max-height:260px}}
 @media (prefers-reduced-motion: reduce){.snap-track{transition:none}.snap-bg,.snap.closing .snap-bg{animation:none}}
 @media (max-width: 600px){.polaroid{width:150px;margin:-112px 0 0 -75px}.polaroid:nth-of-type(1){--x:-82px !important}.polaroid:nth-of-type(2){--x:82px !important}.polaroid:nth-of-type(3){--x:28px !important}.polaroid:nth-of-type(4){--x:-28px !important}.stack-wrap:hover .polaroid:nth-of-type(1){translate:-6px 2px}.stack-wrap:hover .polaroid:nth-of-type(2){translate:6px -2px}}
+/* Shrink the whole photo stack on narrow phones so the outer polaroids stay on screen. */
+@media (max-width: 430px){.stack-wrap{zoom:.94}}
+@media (max-width: 390px){.stack-wrap{zoom:.88}}
+@media (max-width: 360px){.stack-wrap{zoom:.8}}
+@media (max-width: 330px){.stack-wrap{zoom:.74}}
 @media (prefers-reduced-motion: reduce){.a2,.a2-header,.a2-header .bar,.card,.stack-wrap .polaroid{transition:none}.polaroid{animation:none}}
 /* Dark grey cover in both themes, with its own light-on-dark colours for the text, chip and dots. */
 .cm-cover{position:relative;container-type:inline-size;aspect-ratio:16/9;overflow:hidden;border:1px solid var(--line);border-radius:12px;--ink:#F2F0EA;--muted:#B4B7C6;--line:rgba(242,240,234,.14);--dot:rgba(242,240,234,.09);--bg:#24262D;--accent:#F0805A;--glass-shadow:rgba(0,0,0,.6);background:#2F3137}
 .cm-cover::before{content:"";position:absolute;inset:0;background-image:radial-gradient(var(--dot) 1px,transparent 1px);background-size:18px 18px;opacity:.9}
 .cm-left{position:absolute;left:6.5cqw;top:7cqw;bottom:6.5cqw;width:36cqw;display:flex;flex-direction:column;justify-content:space-between}
 .cm-eyebrow{margin:0;font-size:max(10px,1.25cqw);font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
-.cm-title{margin:1.2cqw 0 0;font-family:'Instrument Serif',serif;font-weight:400;font-size:max(18px,3.6cqw);line-height:1.05;color:var(--ink)}
+.cm-title{margin:1.2cqw 0 0;font-family:'Instrument Serif',serif;font-weight:400;font-size:8.75cqw;width:35cqw;line-height:1.05;color:var(--ink)}
 .cm-ladder{display:grid;grid-template-columns:repeat(5,1fr);align-items:end;gap:1cqw;height:15cqw}
 .cm-step{display:flex;flex-direction:column;justify-content:flex-end;gap:.8cqw;height:100%}
 .cm-step i{display:block;border-radius:.6cqw .6cqw 0 0}
@@ -914,7 +919,7 @@ class Component extends DCLogic {
     let theme = null;
     try { theme = window.localStorage.getItem('a2-theme'); } catch (e) {}
     if (theme !== 'light' && theme !== 'dark') {
-      theme = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+      theme = 'light'; // Light by default; the toggle's choice is remembered across pages.
     }
     // Once the intro has played in this tab (e.g. coming back from a case study), open straight onto the page,
     // on the case study card the reader left from.

@@ -53,8 +53,25 @@ document.addEventListener('click', function (e) {
   } catch (err) {}
 });
 ;(function(){
+  // Theme: light by default; the reader's toggle choice (a2-theme) applies on every page.
+  var storedTheme = function(){ try { var t = localStorage.getItem('a2-theme'); return t === 'dark' ? 'dark' : 'light'; } catch (e) { return 'light'; } };
+  var inst = null;
+  var syncTheme = function(){
+    var t = storedTheme();
+    if (inst && inst.state && inst.state.theme !== t) inst.setState({ theme: t });
+    document.documentElement.setAttribute('data-theme', t);
+  };
+  // Back/forward cache restores a page as it was left, so re-apply a theme changed on another page.
+  window.addEventListener('pageshow', syncTheme);
+  window.addEventListener('storage', function(e){ if (e.key === 'a2-theme') syncTheme(); });
+  // Keep <html> (page background and overscroll) in step with the in-page toggle.
+  new MutationObserver(function(){
+    var el = document.querySelector('#dc-root [data-theme]');
+    if (el) document.documentElement.setAttribute('data-theme', el.getAttribute('data-theme') === 'dark' ? 'dark' : 'light');
+  }).observe(document.getElementById('dc-root'), { subtree: true, attributes: true, attributeFilter: ['data-theme'] });
   var start = function(){
-    window.dcLite.mount(Component, document.getElementById('dc-tpl'), document.getElementById('dc-root'), {});
+    inst = window.dcLite.mount(Component, document.getElementById('dc-tpl'), document.getElementById('dc-root'), {});
+    syncTheme();
   };
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else start();
 })();`;
@@ -77,12 +94,25 @@ document.addEventListener('click', function (e) {
     <meta name="twitter:card" content={shareImage ? 'summary_large_image' : 'summary'} />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <Fragment set:html={page.head} />
+    <style is:inline>
+      html{background:#FFFFFF;color-scheme:light}
+      html[data-theme="dark"]{background:#14172B;color-scheme:dark}
+    </style>
+    <script is:inline>
+      // Apply the saved theme before first paint so pages never flash the wrong one (light by default).
+      try { if (localStorage.getItem('a2-theme') === 'dark') document.documentElement.setAttribute('data-theme', 'dark'); } catch (e) {}
+    </script>
   </head>
   <body>
     <template id="dc-tpl" set:html={page.body}></template>
     {prerendered
       ? <div id="dc-root" data-prerendered set:html={prerendered}></div>
       : <div id="dc-root"><noscript><p style="font-family: system-ui, sans-serif; padding: 24px">This portfolio needs JavaScript turned on to display.</p></noscript></div>}
+    <script is:inline>
+      // The build-time render is light; switch it to the saved theme before it paints.
+      (function(){ var t = document.documentElement.getAttribute('data-theme') === 'dark' ? 'dark' : 'light';
+        var el = document.querySelector('#dc-root [data-theme]'); if (el) el.setAttribute('data-theme', t); })();
+    </script>
     <script is:inline src="/dc-lite.js"></script>
     <script is:inline set:html={mountScript}></script>
   </body>
