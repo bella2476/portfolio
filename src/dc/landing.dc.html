@@ -154,6 +154,26 @@ body{margin:0}
 .feat-dot:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
 @media (max-width: 760px){.feat{grid-template-columns:1fr;flex-basis:86%}.feat-img{min-height:0;width:calc(100% - 48px);height:200px;margin:24px 24px 0}.feat-body{padding:24px}}
 @media (prefers-reduced-motion: reduce){.feat-arrow{transition:none}.feat,.feat-cta svg,.feat-dot::before{transition:none}}
+/* Case slide: one case study as a calm, slide-like panel on the landing page. Two faces; type sizes 13 (labels), 16 (text) and the serif headline. */
+.cs{display:flex;flex-direction:column;padding:clamp(24px,4vw,48px);margin:0 0 clamp(40px,6vw,72px);background:var(--surface);border-radius:24px}
+.cs-head{display:flex;flex-direction:column;gap:16px}
+.cs-kicker{margin:0;font-size:13px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.cs-line{margin:0;max-width:30ch;font-family:'Instrument Serif',serif;font-weight:400;font-size:clamp(32px,3.6vw,48px);line-height:1.08;text-wrap:balance;color:var(--ink)}
+.cs-media{margin:clamp(24px,3vw,32px) 0 0;overflow:hidden;border:1px solid var(--line);border-radius:12px;background:var(--bg);aspect-ratio:2.6/1}
+.cs-media img{display:block;width:100%;height:100%;object-fit:cover;object-position:0 0;transition:transform .6s cubic-bezier(.2,.7,.2,1);transform-origin:50% 0}
+.cs:hover .cs-media img{transform:scale(1.02)}
+.cs-facts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:24px;margin:clamp(24px,3vw,32px) 0 0}
+.cs-facts dt{margin:0 0 6px;font-size:13px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.cs-facts dd{margin:0;font-size:16px;line-height:1.45;color:var(--ink)}
+.cs-close{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:8px 24px;margin:clamp(24px,3vw,32px) 0 0;padding-top:20px;border-top:1px solid var(--line);font-size:16px;line-height:1.55;color:var(--muted)}
+.cs-close p{margin:0}
+.cs-link{display:inline-flex;align-items:center;min-height:44px;color:var(--ink);font-weight:600;text-decoration:none;background:linear-gradient(currentColor,currentColor) 0 calc(100% - 8px)/0 1.5px no-repeat;transition:background-size .25s ease}
+.cs-link:hover{background-size:100% 1.5px}
+.cs-link:focus-visible{outline:2px solid var(--accent);outline-offset:3px;border-radius:2px}
+@media (max-width: 860px){.cs-facts{grid-template-columns:repeat(2,minmax(0,1fr))}.cs-media{aspect-ratio:auto}.cs-media img{height:auto}}
+@media (max-width: 480px){.cs{border-radius:20px}.cs-facts{grid-template-columns:1fr;gap:16px}}
+@media (prefers-reduced-motion: reduce){.cs-media img,.cs-link{transition:none}.cs:hover .cs-media img{transform:none}}
+
 .snap{--sw:min(1040px,calc(100vw - 32px));--sh:min(680px,calc(100vh - 32px));--rest:56px;--side:calc((100vw - var(--sw)) / 2);--open:min(196px,calc(var(--side) - 32px));--shift:min(72px,calc(var(--side) - 32px));position:fixed;inset:0;z-index:100;display:flex;align-items:center;justify-content:center;padding:16px}
 .snap-bg{position:absolute;inset:0;width:100%;height:100%;border:0;padding:0;margin:0;background:var(--scrim);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);cursor:default;animation:snap-fade .35s ease both}
 .snap.closing .snap-bg{animation:snap-fade-out .4s ease both}
@@ -661,6 +681,20 @@ body{margin:0}
   </section>
 
   <section id="work" style="max-width: 1200px; margin: 0 auto; padding: 0 clamp(16px, 4vw, 40px) 96px">
+    <article class="cs" aria-labelledby="cs-spaces-h">
+      <div class="cs-head">
+        <p class="cs-kicker">Miro · Spaces beyond folders · 2026</p>
+        <h2 id="cs-spaces-h" class="cs-line">Turned Spaces from static folders into project homes, and grew usage by 55%.</h2>
+      </div>
+      <figure class="cs-media"><img src="/media/spaces-project-space.webp" width="2000" height="1162" alt="Onboarding 2.0 Project Space overview with a milestone tracker, progress metrics and an updates panel"></figure>
+      <dl class="cs-facts">
+        <div><dt>Role</dt><dd>Design manager and lead</dd></div>
+        <div><dt>Team</dt><dd>Staff designer, researcher, content lead, product and engineering</dd></div>
+        <div><dt>Timeframe</dt><dd>16 A/B tests in 1½ quarters</dd></div>
+        <div><dt>Impact</dt><dd>Spaces usage from 11.5% to 17.8% of MAU</dd></div>
+      </dl>
+      <div class="cs-close"><p>There’s more behind this one: the research, 13 winning tests and the vision for what’s next.</p><a class="cs-link" href="#contact">Let’s talk it through →</a></div>
+    </article>
     <div class="feat-wrap">
       <button type="button" class="feat-arrow prev" aria-label="Previous case study" aria-controls="feat-track" onClick="{{featPrev}}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"></path></svg></button>
       <button type="button" class="feat-arrow next" aria-label="Next case study" aria-controls="feat-track" onClick="{{featNext}}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18l6-6-6-6"></path></svg></button>
@@ -1730,7 +1764,7 @@ class Component extends DCLogic {
   renderVals() {
     const projects = [
       { title: "Vision for sync & async collaboration", page: "/work/sync-async/", year: "2025", img: "/media/sync-async-cover.jpg", imgFit: "cover", imgPos: "50% 20%", desc: "Define a compelling strategy & vision for sync and async collaboration in Miro and align team roadmaps to deliver", company: "Miro", kind: "Leadership", hasCase: true, featured: true },
-      { title: "Evolve Spaces beyond folders", page: "/work/evolve-spaces/", year: "2026", img: "/media/spaces-project-space.webp", imgFit: "cover", imgPos: "0% 0%", desc: "Rethinking how people navigate Miro, understand project context and stay aligned, while improving the usability and performance of the existing experience.", company: "Miro", kind: "Leadership", hasCase: false, featured: true },
+      { title: "Evolve Spaces beyond folders", page: "/work/evolve-spaces/", year: "2026", img: "/media/spaces-project-space.webp", imgFit: "cover", imgPos: "0% 0%", desc: "Rethinking how people navigate Miro, understand project context and stay aligned, while improving the usability and performance of the existing experience.", company: "Miro", kind: "Leadership", hasCase: false, featured: false },
       { title: "AI Search: Miro’s front door", page: "/work/ai-search/", year: "2026", desc: "Bringing four overlapping search experiences into one AI Search box for finding, creating and asking.", company: "Miro", kind: "Leadership", hasCase: false, featured: true },
       { title: "Raising the quality of presenting in Miro", page: "/work/showtime/", year: "2023", desc: "Raising the experience quality of Showtime, Miro’s Presentation Mode, for presenters, audiences and screen sharers.", company: "Miro", kind: "Leadership", hasCase: false, featured: false /* hidden from the hero for now */ },
       { title: "Competency model framework", page: "/work/competency-model/", year: "2022", cover: "competency", desc: "Self-initiated revised growth and development framework for the Experience team.", company: "Verizon Connect", kind: "Management", hasCase: false, featured: true, outcome: "Redesigned the Experience team’s competency model and career handbook. Directly contributed to increased eNPS from 6.72 to 8.4.", metric: "6.72 → 8.4", metricLabel: "Experience team eNPS", challenge: "[The challenge: why the Experience team needed a clearer growth and development framework.]" },
