@@ -154,25 +154,41 @@ body{margin:0}
 .feat-dot:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
 @media (max-width: 760px){.feat{grid-template-columns:1fr;flex-basis:86%}.feat-img{min-height:0;width:calc(100% - 48px);height:200px;margin:24px 24px 0}.feat-body{padding:24px}}
 @media (prefers-reduced-motion: reduce){.feat-arrow{transition:none}.feat,.feat-cta svg,.feat-dot::before{transition:none}}
-/* Case slide: one case study as a calm, slide-like panel on the landing page. Two faces; type sizes 13 (labels), 16 (text) and the serif headline. */
-.cs{display:flex;flex-direction:column;padding:clamp(24px,4vw,48px);margin:0 0 clamp(40px,6vw,72px);background:var(--surface);border-radius:24px}
-.cs-head{display:flex;flex-direction:column;gap:16px}
-.cs-kicker{margin:0;font-size:13px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
-.cs-line{margin:0;max-width:30ch;font-family:'Instrument Serif',serif;font-weight:400;font-size:clamp(32px,3.6vw,48px);line-height:1.08;text-wrap:balance;color:var(--ink)}
-.cs-media{margin:clamp(24px,3vw,32px) 0 0;overflow:hidden;border:1px solid var(--line);border-radius:12px;background:var(--bg);aspect-ratio:2.6/1}
-.cs-media img{display:block;width:100%;height:100%;object-fit:cover;object-position:0 0;transition:transform .6s cubic-bezier(.2,.7,.2,1);transform-origin:50% 0}
-.cs:hover .cs-media img{transform:scale(1.02)}
-.cs-facts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:24px;margin:clamp(24px,3vw,32px) 0 0}
-.cs-facts dt{margin:0 0 6px;font-size:13px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
-.cs-facts dd{margin:0;font-size:16px;line-height:1.45;color:var(--ink)}
-.cs-close{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:8px 24px;margin:clamp(24px,3vw,32px) 0 0;padding-top:20px;border-top:1px solid var(--line);font-size:16px;line-height:1.55;color:var(--muted)}
-.cs-close p{margin:0}
-.cs-link{display:inline-flex;align-items:center;min-height:44px;color:var(--ink);font-weight:600;text-decoration:none;background:linear-gradient(currentColor,currentColor) 0 calc(100% - 8px)/0 1.5px no-repeat;transition:background-size .25s ease}
+/* Case slide: one case study as a full-bleed editorial spread that fills the screen below the header and snaps into place.
+   Two faces: Instrument Serif for the headline only, Montserrat at 13px (labels) and 17px (text). */
+html{scroll-snap-type:y proximity}
+.cs{--gut:clamp(16px,4vw,40px);position:relative;box-sizing:border-box;width:100vw;margin:0 0 clamp(48px,7vw,96px) calc(50% - 50vw);min-height:calc(100svh - 57px);display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);scroll-snap-align:start;scroll-margin-top:57px;border-bottom:1px solid var(--line)}
+.cs-text{display:flex;flex-direction:column;justify-content:center;gap:clamp(16px,2.6vh,26px);padding:clamp(28px,5vh,56px) clamp(32px,4.5vw,80px) clamp(28px,5vh,56px) max(var(--gut),calc((100vw - 1200px) / 2))}
+.cs-index{display:flex;align-items:baseline;gap:16px;margin:0;padding-bottom:16px;border-bottom:1px solid var(--line);font-size:13px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.cs-index b{font-family:'Instrument Serif',serif;font-weight:400;font-size:13px;letter-spacing:.08em;color:var(--accent)}
+.cs-line{margin:0;font-family:'Instrument Serif',serif;font-weight:400;font-size:clamp(36px,3.5vw,54px);line-height:1.02;letter-spacing:-.01em;text-wrap:balance;color:var(--ink)}
+.cs-para{margin:0;max-width:46ch;font-size:17px;line-height:1.6;color:var(--muted);text-wrap:pretty}
+.cs-facts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px 28px;margin:0;padding-top:clamp(16px,2.6vh,24px);border-top:1px solid var(--line)}
+.cs-facts dt{margin:0 0 4px;font-size:13px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.cs-facts dd{margin:0;font-size:17px;line-height:1.4;color:var(--ink)}
+.cs-close{margin:0;font-size:17px;line-height:1.6;color:var(--muted)}
+.cs-link{display:inline-flex;align-items:center;min-height:44px;color:var(--ink);font-weight:600;text-decoration:none;background:linear-gradient(currentColor,currentColor) 0 calc(100% - 9px)/0 1.5px no-repeat;transition:background-size .25s ease}
 .cs-link:hover{background-size:100% 1.5px}
 .cs-link:focus-visible{outline:2px solid var(--accent);outline-offset:3px;border-radius:2px}
-@media (max-width: 860px){.cs-facts{grid-template-columns:repeat(2,minmax(0,1fr))}.cs-media{aspect-ratio:auto}.cs-media img{height:auto}}
-@media (max-width: 480px){.cs{border-radius:20px}.cs-facts{grid-template-columns:1fr;gap:16px}}
-@media (prefers-reduced-motion: reduce){.cs-media img,.cs-link{transition:none}.cs:hover .cs-media img{transform:none}}
+.cs-media{position:relative;margin:0;display:flex;align-items:center;overflow:hidden;background:var(--surface);padding:clamp(28px,5vh,56px) 0 clamp(28px,5vh,56px) clamp(40px,4.5vw,72px)}
+.cs-media img{display:block;width:150%;max-width:none;height:auto;border:1px solid var(--line);border-right:0;border-radius:10px 0 0 10px;box-shadow:0 30px 60px -30px var(--glass-shadow);transition:transform .7s cubic-bezier(.2,.7,.2,1)}
+.cs-media:hover img{transform:scale(1.02)}
+/* Appears once when it first comes into view (added by script; without it everything simply shows). */
+.cs-rv{transition:opacity .8s cubic-bezier(.2,.7,.2,1),transform .8s cubic-bezier(.2,.7,.2,1)}
+.cs.cs-ready:not(.is-in) .cs-rv{opacity:0;transform:translateY(18px)}
+.cs.cs-ready:not(.is-in) .cs-media img{opacity:0;transform:translateX(48px)}
+.cs.cs-ready .cs-media img{transition:opacity 1s cubic-bezier(.2,.7,.2,1) .15s,transform 1s cubic-bezier(.2,.7,.2,1) .15s}
+.cs.is-in .cs-text>:nth-child(2){transition-delay:.08s}.cs.is-in .cs-text>:nth-child(3){transition-delay:.16s}.cs.is-in .cs-text>:nth-child(4){transition-delay:.24s}.cs.is-in .cs-text>:nth-child(5){transition-delay:.32s}
+@media (max-width: 860px){
+.cs{display:flex;flex-direction:column;gap:24px;min-height:0;padding:32px 0 40px}
+.cs-text{display:contents}
+.cs-text>*{margin-left:var(--gut);margin-right:var(--gut)}
+.cs-index{order:1}.cs-line{order:2}.cs-media{order:3}.cs-para{order:4}.cs-facts{order:5}.cs-close{order:6}
+.cs-media{padding:24px 0 24px var(--gut)}
+.cs-media img{width:135%}
+}
+@media (max-width: 480px){.cs-facts{grid-template-columns:1fr;gap:16px}}
+@media (prefers-reduced-motion: reduce){html{scroll-snap-type:none}.cs-rv,.cs-media img,.cs-link{transition:none!important}.cs.cs-ready:not(.is-in) .cs-rv,.cs.cs-ready:not(.is-in) .cs-media img{opacity:1;transform:none}.cs-media:hover img{transform:none}}
 
 .snap{--sw:min(1040px,calc(100vw - 32px));--sh:min(680px,calc(100vh - 32px));--rest:56px;--side:calc((100vw - var(--sw)) / 2);--open:min(196px,calc(var(--side) - 32px));--shift:min(72px,calc(var(--side) - 32px));position:fixed;inset:0;z-index:100;display:flex;align-items:center;justify-content:center;padding:16px}
 .snap-bg{position:absolute;inset:0;width:100%;height:100%;border:0;padding:0;margin:0;background:var(--scrim);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);cursor:default;animation:snap-fade .35s ease both}
@@ -681,19 +697,20 @@ body{margin:0}
   </section>
 
   <section id="work" style="max-width: 1200px; margin: 0 auto; padding: 0 clamp(16px, 4vw, 40px) 96px">
-    <article class="cs" aria-labelledby="cs-spaces-h">
-      <div class="cs-head">
-        <p class="cs-kicker">Miro · Spaces beyond folders · 2026</p>
-        <h2 id="cs-spaces-h" class="cs-line">Turned Spaces from static folders into project homes, and grew usage by 55%.</h2>
+    <article class="{{csClass}}" id="case-spaces" aria-labelledby="cs-spaces-h">
+      <div class="cs-text">
+        <p class="cs-index cs-rv"><b>01</b><span>Miro · Spaces beyond folders · 2026</span></p>
+        <h2 id="cs-spaces-h" class="cs-line cs-rv">Turned Spaces from static folders into project homes, and grew usage by 55%.</h2>
+        <p class="cs-para cs-rv">Spaces were central to Miro’s shift from whiteboard to Innovation Workspace, yet they behaved like folders. As design lead, I worked on two horizons at once: fixing the fundamentals now and shaping where Spaces would go next.</p>
+        <dl class="cs-facts cs-rv">
+          <div><dt>Role</dt><dd>Design manager and lead</dd></div>
+          <div><dt>Team</dt><dd>Staff designer, researcher, content lead, product and engineering</dd></div>
+          <div><dt>Timeframe</dt><dd>16 A/B tests in 1½ quarters</dd></div>
+          <div><dt>Impact</dt><dd>Spaces usage from 11.5% to 17.8% of MAU</dd></div>
+        </dl>
+        <p class="cs-close cs-rv">Want the full story? <a class="cs-link" href="#contact">Let’s talk it through →</a></p>
       </div>
       <figure class="cs-media"><img src="/media/spaces-project-space.webp" width="2000" height="1162" alt="Onboarding 2.0 Project Space overview with a milestone tracker, progress metrics and an updates panel"></figure>
-      <dl class="cs-facts">
-        <div><dt>Role</dt><dd>Design manager and lead</dd></div>
-        <div><dt>Team</dt><dd>Staff designer, researcher, content lead, product and engineering</dd></div>
-        <div><dt>Timeframe</dt><dd>16 A/B tests in 1½ quarters</dd></div>
-        <div><dt>Impact</dt><dd>Spaces usage from 11.5% to 17.8% of MAU</dd></div>
-      </dl>
-      <div class="cs-close"><p>There’s more behind this one: the research, 13 winning tests and the vision for what’s next.</p><a class="cs-link" href="#contact">Let’s talk it through →</a></div>
     </article>
     <div class="feat-wrap">
       <button type="button" class="feat-arrow prev" aria-label="Previous case study" aria-controls="feat-track" onClick="{{featPrev}}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"></path></svg></button>
@@ -971,6 +988,18 @@ class Component extends DCLogic {
     this.state = { cvAvail: false, cvBusy: false, cvLabel: 'Download CV', theme: theme, scrolled: false, snap: -1, closing: false, slide: 0, switching: false, copied: '', section: '', loader: seen ? 'off' : 'on', showAllWork: false, frontPol: -1, polOrder: [0, 1, 2, 3], featAt: seen ? featAt : 0, snapFrom: 'grid' };
   }
   componentDidMount() {
+    // Case slides: reveal once when the first one comes into view. Re-queries the element each time, as the view re-renders.
+    if (!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches)) {
+      this.csCheck = () => {
+        const el = document.getElementById('case-spaces');
+        if (el && el.getBoundingClientRect().top < window.innerHeight * 0.8) {
+          window.removeEventListener('scroll', this.csCheck); window.removeEventListener('resize', this.csCheck); this.csCheck = null;
+          this.setState({ csIn: true });
+        }
+      };
+      window.addEventListener('scroll', this.csCheck, { passive: true }); window.addEventListener('resize', this.csCheck);
+      this.setState({ csReady: true }, () => this.csCheck && this.csCheck());
+    }
     // Only one role open at a time (fallback for browsers without exclusive <details name>).
     this.onRoleToggle = (e) => {
       const d = e.target;
@@ -1056,6 +1085,7 @@ class Component extends DCLogic {
     }
   }
   componentWillUnmount() {
+    if (this.csCheck) { window.removeEventListener('scroll', this.csCheck); window.removeEventListener('resize', this.csCheck); }
     clearTimeout(this.cvT); document.removeEventListener("toggle", this.onRoleToggle, true);
     if (this.onPageHide) window.removeEventListener('pagehide', this.onPageHide);
     if (this.heyStop) this.heyStop();
@@ -1864,6 +1894,7 @@ class Component extends DCLogic {
         stagger: '--stagger: ' + (i >= WORK_SHOWN ? ((i - WORK_SHOWN) * 0.06).toFixed(2) : 0) + 's',
         open: () => this.setState({ snap: i, slide: 0, closing: false, snapFrom: 'grid' })
       })),
+      csClass: 'cs' + (this.state.csReady ? ' cs-ready' : '') + (this.state.csIn ? ' is-in' : ''),
       featured: feats.concat(feats, feats).map((i, j) => {
         const w = projects[i], k = j % feats.length, clone = j < feats.length || j >= feats.length * 2;
         return {
