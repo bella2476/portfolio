@@ -1124,9 +1124,9 @@ const PS_FEEL = {
   screensPerProject: 1,   // how far you scroll to move one project, in screen heights (higher = slower)
   snapDelay: 140,         // milliseconds of stillness before it snaps to the nearest project (after dragging the scrollbar)
   snapDuration: 750,      // how long the glide to the next project takes, in milliseconds
-  sectionIntent: 8,       // up/down between the intro, the slider and the next section: how much scrolling starts the glide (lower = more sensitive)
-  sectionSwipe: 24,       // the same for a finger swipe, in pixels
-  sectionDuration: 1000,  // how long that page glide takes, in milliseconds (eases in and out)
+  sectionIntent: 1,       // up/down between the intro, the slider and the next section: how much scrolling starts the glide (lower = more sensitive)
+  sectionSwipe: 6,        // the same for a finger swipe, in pixels
+  sectionDuration: 950,   // how long that page glide takes, in milliseconds (moves off at once, then settles gently)
   intent: 60,             // how much scrolling (mouse wheel / trackpad) counts as "move to the next project" (higher = less sensitive)
   swipeIntent: 60,        // how far a finger swipe must travel to move to the next project, in pixels
   gestureGap: 400,        // a pause this long (ms) ends one gesture; the next scroll can then move again
@@ -1574,7 +1574,7 @@ class Component extends DCLogic {
     st.snapping = true; st.destY = y; html.style.scrollSnapType = 'none';
     const tick = (now) => {
       if (!st.snapping) return;
-      const k = Math.min(1, (now - t0) / dur), e = inOut ? (k < 0.5 ? 4 * k * k * k : 1 - Math.pow(-2 * k + 2, 3) / 2) : 1 - Math.pow(1 - k, 3);
+      const k = Math.min(1, (now - t0) / dur), e = inOut ? 1 - Math.pow(1 - k, 4) : 1 - Math.pow(1 - k, 3);
       window.scrollTo(0, y0 + (yAt() - y0) * e);
       if (k < 1) st.snapAnim = requestAnimationFrame(tick); else this.psCancelSnap();
     };
