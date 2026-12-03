@@ -199,7 +199,7 @@ html{scroll-snap-type:y proximity}
 .ps-stage{--gut:clamp(16px,4vw,40px);position:sticky;top:57px;height:calc(100svh - 57px);overflow:hidden;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);outline:none;border-bottom:1px solid var(--line)}
 .ps-stage:focus-visible{outline:2px solid var(--accent);outline-offset:-6px}
 .ps-text{display:flex;flex-direction:column;justify-content:center;gap:clamp(14px,2.4vh,26px);min-height:0;padding:clamp(28px,5vh,56px) clamp(32px,4.5vw,80px) clamp(28px,5vh,56px) max(var(--gut),calc((100vw - 1200px) / 2))}
-.ps-visual{position:relative;overflow:hidden;background:var(--surface);container-type:size;--pad:clamp(32px,4vw,64px)}
+.ps-visual{position:relative;overflow:hidden;background:var(--surface);transition:background-color .6s ease;container-type:size;--pad:clamp(32px,4vw,64px)}
 .ps-gl{position:absolute;inset:0;width:100%;height:100%;display:block;pointer-events:none}
 .ps-box{position:absolute;inset:var(--pad);pointer-events:none}
 .ps-fig{margin:0;display:flex;align-items:center;justify-content:center;opacity:0;transition:opacity .5s ease}
@@ -805,7 +805,7 @@ html{scroll-snap-type:y proximity}
         <div class="ps-dashes" role="group" aria-label="Projects">
           <sc-for list="{{psDots}}" as="d" hint-placeholder-count="5"><button type="button" class="ps-dash" aria-label="{{d.label}}" aria-current="{{d.cur}}" onClick="{{d.go}}"><span></span></button></sc-for>
         </div>
-        <div class="ps-visual">
+        <div class="ps-visual" style="{{psPanel}}">
           <sc-for list="{{psItems}}" as="p" hint-placeholder-count="5">
             <figure class="{{p.figCls}}" aria-hidden="{{p.figHidden}}">
               <sc-if value="{{p.img}}" hint-placeholder-val="{{ false }}"><img src="{{p.img}}" alt="{{p.alt}}" loading="lazy" decoding="async"></sc-if>
@@ -1114,7 +1114,7 @@ const PS_PROJECTS = [
     headline: 'Led a team to introduce a new asset tracking experience.',
     para: 'Accountable for the vision and experience across our core product streams and Mobile App, I led the team in answering one question for fleet customers: “where’s my stuff?”, with early engagement from sales, customer success, hardware and marketing.',
     stats: [{ v: '+50%', l: 'non-powered asset tracker sales by Jan 2022' }, { v: '+30%', l: 'powered asset tracker sales' }],
-    video: '/media/asset-tracking-cover.mp4', alt: 'Asset tracking app in use', pos: [0, 0.5], bright: 1.35 }
+    video: '/media/asset-tracking-cover.mp4', alt: 'Asset tracking app in use', pos: [0, 0.5], bright: 1.35, panel: '#000' }
 ];
 const PS_HDR = 57; // height of the sticky header once scrolled
 
@@ -2281,6 +2281,7 @@ class Component extends DCLogic {
       psStats: PS_PROJECTS[this.state.psIdx].stats,
       psImpactCls: 'cs-impact ps-up ' + ((this.state.psIdx + this.state.psPlay) % 2 ? 'ps-a' : 'ps-b'),
       psKey: (e) => this.psKey(e),
+      psPanel: PS_PROJECTS[this.state.psIdx].panel ? 'background-color:' + PS_PROJECTS[this.state.psIdx].panel : '',
       psDots: PS_PROJECTS.map((p, i) => ({ label: 'Project ' + (i + 1) + ' of ' + PS_PROJECTS.length + ': ' + p.title, cur: i === this.state.psIdx ? 'true' : 'false', go: () => this.psGo(i) })),
       theme: this.state.theme,
       pol0: this.polClass(0),
