@@ -163,7 +163,7 @@ html{scroll-snap-type:y proximity}
 .cs-index b{font-family:'Instrument Serif',serif;font-weight:400;font-size:13px;letter-spacing:.08em;color:var(--accent)}
 .cs-line{margin:0;font-family:'Instrument Serif',serif;font-weight:400;font-size:clamp(36px,3.5vw,54px);line-height:1.02;letter-spacing:-.01em;text-wrap:balance;color:var(--ink)}
 .cs-para{margin:0;max-width:46ch;font-size:17px;line-height:1.6;color:var(--muted);text-wrap:pretty}
-.cs-impact{padding-top:clamp(16px,2.6vh,24px);border-top:1px solid var(--line)}
+.cs-impact{padding-top:clamp(8px,1.4vh,14px)}
 .cs-label{margin:0 0 12px;font-size:13px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
 .cs-stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px 28px;margin:0}
 .cs-stats div{display:flex;flex-direction:column;gap:6px}
@@ -204,6 +204,7 @@ html{scroll-snap-type:y proximity}
 .ps-box{position:absolute;inset:var(--pad);pointer-events:none}
 .ps-fig{margin:0;display:flex;align-items:center;justify-content:center;opacity:0;transition:opacity .5s ease}
 .ps-fig.is-on{opacity:1}
+.ps-big video,.ps-big img{scale:1.18}
 .ps-plain img{box-shadow:none!important;border-radius:0!important}
 .ps-fig img,.ps-fig video{display:block;max-width:100%;max-height:100%;width:auto;height:auto;border-radius:10px;box-shadow:0 30px 60px -30px var(--glass-shadow)}
 .ps.is-gl .ps-fig{visibility:hidden}
@@ -1118,7 +1119,7 @@ const PS_PROJECTS = [
     headline: 'Led a team to introduce a new asset tracking experience.',
     para: 'Accountable for the vision and experience across our core product streams and Mobile App, I led the team in answering one question for fleet customers: “where’s my stuff?”, with early engagement from sales, customer success, hardware and marketing.',
     stats: [{ v: '+50%', l: 'non-powered asset tracker sales by Jan 2022' }, { v: '+30%', l: 'powered asset tracker sales' }],
-    video: '/media/asset-tracking-cover.mp4', alt: 'Asset tracking app in use', pos: [0, 0.5], bright: 1.35, panel: '#000' }
+    video: '/media/asset-tracking-cover.mp4', alt: 'Asset tracking app in use', pos: [0, 0.5], bright: 1.35, panel: '#000', scale: 1.18 }
 ];
 const PS_HDR = 57; // height of the sticky header once scrolled
 
@@ -1423,7 +1424,7 @@ class Component extends DCLogic {
       if (t.video && t.video.readyState >= 2 && !t.video.paused) t.upload(t.video, t.video.videoWidth || 16, t.video.videoHeight || 9);
       // Fit the whole asset inside the box at its own shape (nothing cropped).
       const ta = t.aspect, fw = ta > W / H ? W : H * ta, fh = ta > W / H ? W / ta : H;
-      const w = fw * s, h = fh * s, x = cx + off * (W + G) - w / 2, y = cy - h / 2;
+      const k = p.scale || 1, w = fw * s * k, h = fh * s * k, x = cx + off * (W + G) - w / 2, y = cy - h / 2;
       const sx = 1, sy = 1, pos = [0, 0];
       gl.uniform4f(u.uRect, x, y, w, h); gl.uniform2f(u.uSize, w, h);
       gl.uniform2f(u.uScale, sx, sy); gl.uniform2f(u.uOff, (1 - sx) * pos[0], (1 - sy) * pos[1]);
@@ -2283,7 +2284,7 @@ class Component extends DCLogic {
         title: p.title, meta: p.meta, alt: p.alt, n: String(i + 1).padStart(2, '0'),
         img: p.img || '', video: p.video || '', type: !!p.type,
         vStyle: p.bright ? 'filter: brightness(' + p.bright + ')' : '',
-        figCls: 'ps-box ps-fig' + (p.plain ? ' ps-plain' : '') + (i === this.state.psIdx ? ' is-on' : ''),
+        figCls: 'ps-box ps-fig' + (p.plain ? ' ps-plain' : '') + (p.scale ? ' ps-big' : '') + (i === this.state.psIdx ? ' is-on' : ''),
         figHidden: i === this.state.psIdx ? 'false' : 'true',
         go: (e) => { if (e && e.preventDefault) e.preventDefault(); this.psGo(i); }
       })),
