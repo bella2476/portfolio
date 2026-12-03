@@ -192,6 +192,70 @@ html{scroll-snap-type:y proximity}
 .cs-media img{width:135%}
 }
 @media (max-width: 340px){.cs-stats{grid-template-columns:1fr}}
+/* ===== Project slider: one project at a time, driven by page scroll, drawn in WebGL (falls back to a simple fade). ===== */
+.ps-sr{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+.ps{position:relative;box-sizing:border-box;width:100vw;margin:0 0 clamp(48px,7vw,96px) calc(50% - 50vw);height:calc((var(--ps-n) - 1) * var(--ps-spp, 1) * 100lvh + 100svh - 57px)}
+.ps-stage{position:sticky;top:57px;height:calc(100svh - 57px);overflow:hidden;container-type:size;outline:none;--ps-w:min(58cqw,92cqh);--ps-ar:1.6;--ps-cy:42%}
+.ps-stage:focus-visible{outline:2px solid var(--accent);outline-offset:-6px}
+.ps-gl{position:absolute;inset:0;width:100%;height:100%;display:block;pointer-events:none}
+.ps-box{position:absolute;left:50%;top:var(--ps-cy);width:var(--ps-w);aspect-ratio:var(--ps-ar);translate:-50% -50%;border-radius:12px}
+.ps-hit{box-sizing:border-box;margin:0;padding:0;border:0;background:none;color:inherit;font:inherit;cursor:pointer;z-index:1}
+.ps-hit:focus-visible{outline:2px solid var(--accent);outline-offset:4px}
+.ps-fig{margin:0;overflow:hidden;opacity:0;transition:opacity .5s ease;background:var(--surface);pointer-events:none}
+.ps-fig.is-on{opacity:1}
+.ps-fig img,.ps-fig video{display:block;width:100%;height:100%;object-fit:cover}
+.ps.is-gl .ps-fig{visibility:hidden}
+.ps-type{display:flex;flex-direction:column;justify-content:flex-end;gap:12px;height:100%;box-sizing:border-box;padding:7%;background:#14172B;color:#F2F0EA}
+.ps-type span{font-size:13px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:#F0805A}
+.ps-type b{font-family:'Instrument Serif',serif;font-weight:400;font-size:clamp(32px,5cqw,72px);line-height:1}
+.ps-cap{position:absolute;left:calc(50% - var(--ps-w) / 2);width:var(--ps-w);top:calc(var(--ps-cy) + var(--ps-w) / var(--ps-ar) / 2 + 24px);display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px 32px;align-items:start}
+.ps-count{margin:0;font-size:13px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.ps-count b{font-family:'Instrument Serif',serif;font-weight:400;color:var(--accent)}
+.ps-title{margin:4px 0 0;font-family:'Instrument Serif',serif;font-weight:400;font-size:clamp(32px,3.4vw,52px);line-height:1.04;letter-spacing:-.01em;color:var(--ink)}
+.ps-title .w{display:inline-block;overflow:hidden;vertical-align:top;padding-bottom:.1em;margin-right:.24em}
+.ps-title .w>span{display:inline-block}
+.ps-title.ps-a .w>span{animation:psRollA .75s cubic-bezier(.2,.7,.2,1) both;animation-delay:calc(var(--i) * 60ms)}
+.ps-title.ps-b .w>span{animation:psRollB .75s cubic-bezier(.2,.7,.2,1) both;animation-delay:calc(var(--i) * 60ms)}
+@keyframes psRollA{from{transform:translateY(105%)}to{transform:none}}
+@keyframes psRollB{from{transform:translateY(105%)}to{transform:none}}
+.ps-desc{margin:6px 0 0;max-width:60ch;font-size:17px;line-height:1.55;color:var(--muted)}
+.ps-desc.ps-a{animation:psUpA .7s cubic-bezier(.2,.7,.2,1) .2s both}
+.ps-desc.ps-b{animation:psUpB .7s cubic-bezier(.2,.7,.2,1) .2s both}
+@keyframes psUpA{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+@keyframes psUpB{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+.ps-side{display:flex;flex-direction:column;align-items:flex-end;gap:12px;grid-row:1 / span 3;grid-column:2}
+.ps-nav{display:flex;gap:8px}
+.ps-btn{all:unset;box-sizing:border-box;display:inline-flex;align-items:center;justify-content:center;width:44px;height:44px;border:1px solid var(--line);border-radius:999px;color:var(--ink);cursor:pointer;transition:border-color .2s ease,background-color .2s ease,transform .15s ease}
+.ps-btn:hover{border-color:var(--muted);background:var(--surface)}
+.ps-btn:active{transform:scale(.96)}
+.ps-btn:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+.ps-btn[disabled]{opacity:.35;pointer-events:none}
+.ps-open{all:unset;cursor:pointer;display:inline-flex;align-items:center;min-height:44px;font-size:17px;font-weight:600;color:var(--ink);background:linear-gradient(currentColor,currentColor) 0 calc(100% - 9px)/0 1.5px no-repeat;transition:background-size .25s ease}
+.ps-open:hover{background-size:100% 1.5px}
+.ps-open:focus-visible{outline:2px solid var(--accent);outline-offset:3px;border-radius:2px}
+@media (max-width: 860px){
+.ps-stage{--ps-w:86cqw;--ps-ar:1.25;--ps-cy:36%}
+.ps-cap{grid-template-columns:minmax(0,1fr);top:calc(var(--ps-cy) + var(--ps-w) / var(--ps-ar) / 2 + 20px)}
+.ps-side{grid-row:auto;grid-column:1;flex-direction:row;align-items:center;justify-content:space-between;margin-top:8px}
+.ps-desc{font-size:16px}
+}
+@media (max-height: 620px) and (min-width: 861px){.ps-desc{display:none}}
+@media (prefers-reduced-motion: reduce){
+.ps-title.ps-a .w>span,.ps-title.ps-b .w>span{animation:none}
+.ps-title.ps-a,.ps-desc.ps-a{animation:psFadeA .4s ease both}.ps-title.ps-b,.ps-desc.ps-b{animation:psFadeB .4s ease both}
+@keyframes psFadeA{from{opacity:0}to{opacity:1}}@keyframes psFadeB{from{opacity:0}to{opacity:1}}
+}
+/* The case study spread opens over the page. */
+.spread{position:fixed;inset:0;z-index:80;overflow-y:auto;overscroll-behavior:contain;background:var(--bg);display:none}
+.spread.is-open{display:block;animation:spreadIn .45s cubic-bezier(.2,.7,.2,1)}
+@keyframes spreadIn{from{opacity:0}to{opacity:1}}
+.spread .cs{width:100%;margin:0;min-height:100svh;border-bottom:0}
+.spread-close{position:fixed;top:16px;right:16px;z-index:2;background:var(--bg)}
+.cs .cs-media{transition:background-color .8s ease,border-color .8s ease}
+.cs.cs-ready:not(.is-in) .cs-media{background-color:transparent}
+.cs.cs-ready:not(.is-in){border-bottom-color:transparent}
+#work .feat-wrap[hidden],#work .feat-dots[hidden]{display:none!important}
+@media (prefers-reduced-motion: reduce){.spread.is-open{animation:none}}
 .cs-lead{margin:0;max-width:40ch;font-size:17px;line-height:1.6;font-weight:500;color:var(--ink)}
 .cs-toc-wrap{align-items:center;padding-right:clamp(32px,4.5vw,80px)}
 .cs-toc{list-style:none;margin:0;padding:0;width:100%;max-width:560px;border-top:1px solid var(--line)}
@@ -724,31 +788,58 @@ html{scroll-snap-type:y proximity}
       </div>
       <div class="cs-media cs-toc-wrap">
         <ol class="cs-toc cs-rv" aria-label="In this section">
-          <li><a href="#case-spaces"><b>01</b><span>Spaces beyond folders</span><em>Miro · 2026</em></a></li>
-          <li><b>02</b><span>AI Search: Miro’s front door</span><em>Miro · 2026</em></li>
-          <li><b>03</b><span>Sync &amp; async collaboration</span><em>Miro · 2025</em></li>
-          <li><b>04</b><span>Competency model framework</span><em>Verizon Connect · 2022</em></li>
-          <li><b>05</b><span>Asset tracking experience</span><em>Verizon Connect</em></li>
+          <sc-for list="{{psItems}}" as="p" hint-placeholder-count="5">
+            <li><a href="#projects" onClick="{{p.go}}"><b>{{p.n}}</b><span>{{p.title}}</span><em>{{p.meta}}</em></a></li>
+          </sc-for>
         </ol>
       </div>
     </article>
-    <article class="{{csClass}}" id="case-spaces" aria-labelledby="cs-spaces-h">
-      <div class="cs-text">
-        <p class="cs-index cs-rv"><b>01</b><span>Miro · Design manager and&nbsp;lead&nbsp;·&nbsp;2026</span></p>
-        <h2 id="cs-spaces-h" class="cs-line cs-rv">Turned Spaces from static folders into connected project homes.</h2>
-        <p class="cs-para cs-rv">Leading a staff designer, researcher and content lead, I reframed a feature problem as a navigation and information architecture problem and got cross-functional buy-in. I balanced quick, measurable wins (16 A/B tests in one and a half quarters) with a long-term vision, and stayed hands-on, prototyping to make the strategy tangible.</p>
-        <div class="cs-impact cs-rv">
-          <p class="cs-label">Impact</p>
-          <dl class="cs-stats">
-            <div><dt>Spaces usage, 11.5%&nbsp;→&nbsp;17.8%&nbsp;of&nbsp;MAU</dt><dd>+55%</dd></div>
-            <div><dt>A/B tests that won</dt><dd>13 of 16</dd></div>
-          </dl>
+    <section class="{{psClass}}" id="projects" aria-labelledby="ps-h" aria-roledescription="carousel" style="--ps-n: 5">
+      <h2 id="ps-h" class="ps-sr">Projects</h2>
+      <div class="ps-stage" id="ps-stage" tabindex="0" aria-label="Projects. Use the arrow keys to move between projects and Enter to open one." onKeyDown="{{psKey}}">
+        <canvas class="ps-gl" id="ps-gl" aria-hidden="true"></canvas>
+        <sc-for list="{{psItems}}" as="p" hint-placeholder-count="5">
+          <figure class="{{p.figCls}}" aria-hidden="{{p.figHidden}}">
+            <sc-if value="{{p.img}}" hint-placeholder-val="{{ false }}"><img src="{{p.img}}" alt="{{p.alt}}" loading="lazy" decoding="async"></sc-if>
+            <sc-if value="{{p.video}}" hint-placeholder-val="{{ false }}"><video src="{{p.video}}" muted loop playsinline preload="none" aria-label="{{p.alt}}" style="{{p.vStyle}}"></video></sc-if>
+            <sc-if value="{{p.type}}" hint-placeholder-val="{{ false }}"><div class="ps-type"><span>{{p.meta}}</span><b>{{p.title}}</b></div></sc-if>
+          </figure>
+        </sc-for>
+        <button type="button" class="ps-box ps-hit" id="ps-hit" aria-label="{{psOpenLabel}}" onClick="{{psOpen}}"></button>
+        <div class="ps-cap" aria-live="polite">
+          <p class="ps-count"><b>{{psNum}}</b> / {{psTotal}} · {{psMeta}}</p>
+          <h3 class="{{psTitleCls}}" aria-label="{{psTitle}}"><sc-for list="{{psWords}}" as="w" hint-placeholder-count="4"><span class="w" style="{{w.style}}" aria-hidden="true"><span>{{w.w}}</span></span></sc-for></h3>
+          <p class="{{psDescCls}}">{{psDesc}}</p>
+          <div class="ps-side">
+            <div class="ps-nav">
+              <button type="button" class="ps-btn" aria-label="Previous project" disabled="{{psFirst}}" onClick="{{psPrev}}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"></path></svg></button>
+              <button type="button" class="ps-btn" aria-label="Next project" disabled="{{psLast}}" onClick="{{psNext}}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18l6-6-6-6"></path></svg></button>
+            </div>
+            <button type="button" class="ps-open" onClick="{{psOpen}}">View project →</button>
+          </div>
         </div>
-        <p class="cs-close cs-rv">Want the full story? <a class="cs-link" href="#contact">Let’s talk it through →</a></p>
       </div>
-      <figure class="cs-media"><img src="/media/spaces-project-space.webp" width="2000" height="1162" alt="Onboarding 2.0 Project Space overview with a milestone tracker, progress metrics and an updates panel"></figure>
-    </article>
-    <div class="feat-wrap">
+    </section>
+    <div class="{{spreadClass}}" id="spread" role="dialog" aria-modal="true" aria-labelledby="cs-spaces-h" aria-hidden="{{spreadHidden}}" onKeyDown="{{spreadKey}}">
+      <button type="button" class="ps-btn spread-close" id="spread-close" aria-label="Close case study" onClick="{{closeSpread}}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg></button>
+      <article class="{{csClass}}" id="case-spaces" aria-labelledby="cs-spaces-h">
+        <div class="cs-text">
+          <p class="cs-index cs-rv"><b>01</b><span>Miro · Design manager and&nbsp;lead&nbsp;·&nbsp;2026</span></p>
+          <h2 id="cs-spaces-h" class="cs-line cs-rv">Turned Spaces from static folders into connected project homes.</h2>
+          <p class="cs-para cs-rv">Leading a staff designer, researcher and content lead, I reframed a feature problem as a navigation and information architecture problem and got cross-functional buy-in. I balanced quick, measurable wins (16 A/B tests in one and a half quarters) with a long-term vision, and stayed hands-on, prototyping to make the strategy tangible.</p>
+          <div class="cs-impact cs-rv">
+            <p class="cs-label">Impact</p>
+            <dl class="cs-stats">
+              <div><dt>Spaces usage, 11.5%&nbsp;→&nbsp;17.8%&nbsp;of&nbsp;MAU</dt><dd>+55%</dd></div>
+              <div><dt>A/B tests that won</dt><dd>13 of 16</dd></div>
+            </dl>
+          </div>
+          <p class="cs-close cs-rv">Want the full story? <a class="cs-link" href="#contact" onClick="{{spreadLink}}">Let’s talk it through →</a></p>
+        </div>
+        <figure class="cs-media"><img src="/media/spaces-project-space.webp" width="2000" height="1162" alt="Onboarding 2.0 Project Space overview with a milestone tracker, progress metrics and an updates panel"></figure>
+      </article>
+    </div>
+    <div class="feat-wrap" hidden>
       <button type="button" class="feat-arrow prev" aria-label="Previous case study" aria-controls="feat-track" onClick="{{featPrev}}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"></path></svg></button>
       <button type="button" class="feat-arrow next" aria-label="Next case study" aria-controls="feat-track" onClick="{{featNext}}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18l6-6-6-6"></path></svg></button>
     <div id="feat-track" class="feat-track" role="region" aria-roledescription="carousel" aria-label="Key case studies" tabindex="0">
@@ -773,7 +864,7 @@ html{scroll-snap-type:y proximity}
       </sc-for>
     </div>
     </div>
-    <div class="feat-dots">
+    <div class="feat-dots" hidden>
       <sc-for list="{{featDots}}" as="fd" hint-placeholder-count="4">
         <button type="button" class="feat-dot" aria-label="{{fd.label}}" aria-current="{{fd.current}}" aria-controls="feat-track" onClick="{{fd.go}}"></button>
       </sc-for>
@@ -1002,6 +1093,28 @@ html{scroll-snap-type:y proximity}
 </div>
 </x-dc>
 <script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1557,"height":4800}}'>
+// ─── Project slider: FEEL SETTINGS ──────────────────────────────────────────────
+// Change these numbers to adjust how the slider feels. Nothing else needs touching.
+const PS_FEEL = {
+  bend: 1.0,              // how much the images curve while moving (0 = never curve, 1 = default, 2 = strong)
+  shrink: 0.1,            // how much the images shrink at full speed (0.1 = 10% smaller)
+  speedForFull: 0.045,    // scroll speed at which bend and shrink reach full strength (lower = effect kicks in sooner)
+  glide: 0.085,           // how fast the strip catches up with your scroll, per frame (lower = longer, heavier glide)
+  screensPerProject: 1,   // how far you scroll to move one project, in screen heights (higher = slower)
+  snapDelay: 140,         // milliseconds of stillness before it snaps to the nearest project
+  snapDuration: 650,      // how long the snap glide takes, in milliseconds
+  gap: 0.1                // space between images, as a share of the image width
+};
+// The projects, in order. `spread: true` opens the editorial spread on the page; otherwise the case study page.
+const PS_PROJECTS = [
+  { title: 'Spaces beyond folders', meta: 'Miro · 2026', desc: 'Rethinking how people navigate Miro, understand project context and stay aligned, while improving the usability and performance of the existing experience.', img: '/media/spaces-project-space.webp', alt: 'Onboarding 2.0 Project Space overview with a milestone tracker, progress metrics and an updates panel', pos: [0, 0], page: '/work/evolve-spaces/', spread: true },
+  { title: 'AI Search: Miro’s front door', meta: 'Miro · 2026', desc: 'Bringing four overlapping search experiences into one AI Search box for finding, creating and asking.', type: true, alt: '', page: '/work/ai-search/' },
+  { title: 'Sync & async collaboration', meta: 'Miro · 2025', desc: 'Define a compelling strategy & vision for sync and async collaboration in Miro and align team roadmaps to deliver', img: '/media/sync-async-cover.jpg', alt: 'Vision for sync and async collaboration in Miro', pos: [0.5, 0.2], page: '/work/sync-async/' },
+  { title: 'Competency model framework', meta: 'Verizon Connect · 2022', desc: 'Self-initiated revised growth and development framework for the Experience team.', img: '/media/competency-cover.webp', alt: 'From novice to expert: the Designer, Content and Researcher skill sheets, with eNPS rising from 6.72 to 8.4', pos: [0, 0.5], page: '/work/competency-model/' },
+  { title: 'Asset tracking experience', meta: 'Verizon Connect · 2021', desc: 'Accountable for the vision and experience across our core product streams and Mobile App', video: '/media/asset-tracking-cover.mp4', alt: 'Asset tracking app in use', pos: [0.5, 0.5], bright: 1.35, page: '/work/asset-tracking/' }
+];
+const PS_HDR = 57; // height of the sticky header once scrolled
+
 class Component extends DCLogic {
   constructor(props) {
     super(props);
@@ -1015,20 +1128,21 @@ class Component extends DCLogic {
     let seen = false, featAt = 0;
     try { seen = window.sessionStorage.getItem('a2-intro-seen') === '1'; featAt = Number(window.sessionStorage.getItem('a2-feat-at')) || 0; } catch (e) {}
     this.returning = seen;
-    this.state = { cvAvail: false, cvBusy: false, cvLabel: 'Download CV', theme: theme, scrolled: false, snap: -1, closing: false, slide: 0, switching: false, copied: '', section: '', loader: seen ? 'off' : 'on', showAllWork: false, frontPol: -1, polOrder: [0, 1, 2, 3], featAt: seen ? featAt : 0, snapFrom: 'grid' };
+    this.state = { psIdx: 0, psGl: false, spreadOpen: false, cvAvail: false, cvBusy: false, cvLabel: 'Download CV', theme: theme, scrolled: false, snap: -1, closing: false, slide: 0, switching: false, copied: '', section: '', loader: seen ? 'off' : 'on', showAllWork: false, frontPol: -1, polOrder: [0, 1, 2, 3], featAt: seen ? featAt : 0, snapFrom: 'grid' };
   }
   componentDidMount() {
+    this.psInit();
     // Case slides: each fades in once, when it has come well into view, i.e. after the intro has been scrolled past.
     // Re-queries elements each time, as the view re-renders.
     if (!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches)) {
       this.csCheck = () => {
         const seen = Object.assign({}, this.state.csIn || {}); let changed = false;
-        ['case-cover', 'case-spaces'].forEach((id) => {
+        ['case-cover'].forEach((id) => {
           const el = document.getElementById(id);
           if (el && !seen[id] && el.getBoundingClientRect().top < window.innerHeight * 0.4) { seen[id] = true; changed = true; }
         });
         if (changed) this.setState({ csIn: seen });
-        if (seen['case-cover'] && seen['case-spaces']) { window.removeEventListener('scroll', this.csCheck); window.removeEventListener('resize', this.csCheck); this.csCheck = null; }
+        if (seen['case-cover']) { window.removeEventListener('scroll', this.csCheck); window.removeEventListener('resize', this.csCheck); this.csCheck = null; }
       };
       window.addEventListener('scroll', this.csCheck, { passive: true }); window.addEventListener('resize', this.csCheck);
       this.setState({ csReady: true }, () => this.csCheck && this.csCheck());
@@ -1117,7 +1231,211 @@ class Component extends DCLogic {
       if (from) from.focus({ preventScroll: true });
     }
   }
+
+  // ─── Project slider ─────────────────────────────────────────────────────────
+  psInit() {
+    if (typeof window === 'undefined' || /jsdom/i.test(navigator.userAgent || '')) return;
+    document.documentElement.style.setProperty('--ps-spp', String(PS_FEEL.screensPerProject));
+    const reduce = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+    this.ps = { pos: 0, prev: 0, target: 0, vel: 0, last: 0, reduce, gl: null, canvas: null, tex: [], touching: false, snapping: false, snapT: 0 };
+    this.psFrameB = (t) => this.psFrame(t);
+    this.psOnScroll = () => {
+      this.psKick();
+      const st = this.ps; if (st.reduce || st.snapping) return;
+      clearTimeout(st.snapT); st.snapT = setTimeout(() => { if (!st.touching) this.psSnap(); }, PS_FEEL.snapDelay);
+    };
+    this.psOnTouchStart = () => { this.ps.touching = true; this.psCancelSnap(); };
+    this.psOnTouchEnd = () => { this.ps.touching = false; this.psOnScroll(); };
+    this.psOnWheel = () => this.psCancelSnap();
+    this.psOnResize = () => { this.psKick(); };
+    this.psOnDocKey = (e) => { if (e.key === 'Escape' && this.state.spreadOpen) this.closeSpread(); };
+    window.addEventListener('scroll', this.psOnScroll, { passive: true });
+    window.addEventListener('wheel', this.psOnWheel, { passive: true });
+    window.addEventListener('touchstart', this.psOnTouchStart, { passive: true });
+    window.addEventListener('touchend', this.psOnTouchEnd, { passive: true });
+    window.addEventListener('resize', this.psOnResize);
+    document.addEventListener('keydown', this.psOnDocKey);
+    this.psKick();
+  }
+  psTeardown() {
+    if (!this.ps) return;
+    window.removeEventListener('scroll', this.psOnScroll); window.removeEventListener('wheel', this.psOnWheel);
+    window.removeEventListener('touchstart', this.psOnTouchStart); window.removeEventListener('touchend', this.psOnTouchEnd);
+    window.removeEventListener('resize', this.psOnResize); document.removeEventListener('keydown', this.psOnDocKey);
+    if (this.psRaf) cancelAnimationFrame(this.psRaf);
+    clearTimeout(this.ps.snapT); this.psCancelSnap();
+  }
+  psKick() { if (this.ps && !this.psRaf) { this.ps.last = performance.now(); this.psRaf = requestAnimationFrame(this.psFrameB); } }
+  psStep() { return window.innerHeight * PS_FEEL.screensPerProject; }
+  // Scroll position of the page at which project i is centred.
+  psYFor(i) { const sec = document.getElementById('projects'); return sec ? window.scrollY + sec.getBoundingClientRect().top - PS_HDR + i * this.psStep() : 0; }
+  psFrame(now) {
+    this.psRaf = 0;
+    const st = this.ps, sec = document.getElementById('projects'); if (!st || !sec) return;
+    const dt = Math.min(0.05, Math.max(0.001, (now - st.last) / 1000)); st.last = now;
+    const n = PS_PROJECTS.length, vh = window.innerHeight, r = sec.getBoundingClientRect();
+    const near = r.bottom > -vh && r.top < vh * 2, onScreen = r.bottom > 0 && r.top < vh;
+    st.target = Math.max(0, Math.min(n - 1, (PS_HDR - r.top) / this.psStep()));
+    if (near && !st.gl && !st.glTried && !st.reduce) this.psGlInit();
+    if (!st.gl) st.pos = st.target;
+    else st.pos += (st.target - st.pos) * (1 - Math.pow(1 - PS_FEEL.glide, dt * 60));
+    const v = (st.pos - st.prev) / (dt * 60); st.prev = st.pos; st.vel += (v - st.vel) * 0.2;
+    if (Math.abs(st.target - st.pos) < 0.0004) { st.pos = st.target; }
+    const idx = Math.round(st.pos);
+    if (idx !== this.state.psIdx) this.setState({ psIdx: idx });
+    this.psMedia(onScreen, idx);
+    if (st.gl && onScreen) this.psDraw();
+    const moving = Math.abs(st.target - st.pos) > 0.0004 || Math.abs(st.vel) > 0.0002;
+    if (onScreen && (moving || st.videoOn)) this.psRaf = requestAnimationFrame(this.psFrameB);
+  }
+  // Plays the asset tracking video only while it is on screen (in the slider or the fallback).
+  psMedia(onScreen, idx) {
+    const st = this.ps; const i = PS_PROJECTS.findIndex((p) => p.video); if (i < 0) return;
+    const want = onScreen && Math.abs(st.pos - i) < 1.5;
+    st.videoOn = want && !!st.gl;
+    let vid = null;
+    if (st.gl) vid = st.tex[i] && st.tex[i].video;
+    else vid = document.querySelectorAll('#projects .ps-fig video')[0];
+    if (!vid) return;
+    if (want && vid.paused) { if (vid.preload === 'none') vid.preload = 'auto'; const pr = vid.play(); if (pr && pr.catch) pr.catch(() => {}); }
+    else if (!want && !vid.paused) vid.pause();
+  }
+  psGlInit() {
+    const st = this.ps; st.glTried = true;
+    const canvas = document.getElementById('ps-gl'); if (!canvas) return;
+    let gl = null;
+    try { gl = canvas.getContext('webgl', { alpha: true, premultipliedAlpha: true, antialias: true }); } catch (e) { gl = null; }
+    if (!gl) return;
+    const vs = 'attribute vec2 aUv;uniform vec4 uRect;uniform vec2 uRes;uniform float uBend;varying vec2 vUv;' +
+      'void main(){vec2 p=uRect.xy+aUv*uRect.zw;float nx=(p.x-uRes.x*0.5)/(uRes.x*0.5);p.y+=uBend*uRes.y*0.11*nx*nx;' +
+      'vUv=aUv;gl_Position=vec4(p.x/uRes.x*2.0-1.0,1.0-p.y/uRes.y*2.0,0.0,1.0);}';
+    const fs = 'precision mediump float;varying vec2 vUv;uniform sampler2D uTex;uniform vec2 uScale;uniform vec2 uOff;uniform vec2 uSize;' +
+      'uniform float uRad;uniform float uLoaded;uniform vec3 uFill;uniform float uBright;' +
+      'void main(){vec2 q=abs(vUv*uSize-uSize*0.5)-(uSize*0.5-uRad);float d=length(max(q,0.0))+min(max(q.x,q.y),0.0)-uRad;' +
+      'float a=clamp(0.5-d,0.0,1.0);vec3 c=uFill;if(uLoaded>0.5){c=min(texture2D(uTex,uOff+vUv*uScale).rgb*uBright,1.0);}gl_FragColor=vec4(c*a,a);}';
+    const sh = (type, src) => { const o = gl.createShader(type); gl.shaderSource(o, src); gl.compileShader(o); return o; };
+    const prog = gl.createProgram(); gl.attachShader(prog, sh(gl.VERTEX_SHADER, vs)); gl.attachShader(prog, sh(gl.FRAGMENT_SHADER, fs)); gl.linkProgram(prog);
+    if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) return;
+    gl.useProgram(prog);
+    // A plane split into strips so it can curve.
+    const SX = 40, SY = 6, verts = [], idx = [];
+    for (let y = 0; y <= SY; y++) for (let x = 0; x <= SX; x++) verts.push(x / SX, y / SY);
+    for (let y = 0; y < SY; y++) for (let x = 0; x < SX; x++) { const a = y * (SX + 1) + x, b = a + 1, c = a + SX + 1, d = c + 1; idx.push(a, b, c, b, d, c); }
+    const vb = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, vb); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(verts), gl.STATIC_DRAW);
+    const ib = gl.createBuffer(); gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, ib); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, new Uint16Array(idx), gl.STATIC_DRAW);
+    const loc = gl.getAttribLocation(prog, 'aUv'); gl.enableVertexAttribArray(loc); gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
+    const u = {}; ['uRect', 'uRes', 'uBend', 'uTex', 'uScale', 'uOff', 'uSize', 'uRad', 'uLoaded', 'uFill', 'uBright'].forEach((k) => { u[k] = gl.getUniformLocation(prog, k); });
+    gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
+    st.gl = gl; st.canvas = canvas; st.u = u; st.count = idx.length;
+    canvas.addEventListener('webglcontextlost', (e) => { e.preventDefault(); st.gl = null; this.setState({ psGl: false }); });
+    st.tex = PS_PROJECTS.map((p) => this.psTexture(p));
+    this.setState({ psGl: true });
+  }
+  psTexture(p) {
+    const gl = this.ps.gl, t = { tex: gl.createTexture(), ready: false, aspect: 1.6 };
+    gl.bindTexture(gl.TEXTURE_2D, t.tex);
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, 1, 1, 0, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array([0, 0, 0, 0]));
+    ['TEXTURE_WRAP_S', 'TEXTURE_WRAP_T'].forEach((k) => gl.texParameteri(gl.TEXTURE_2D, gl[k], gl.CLAMP_TO_EDGE));
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+    const upload = (src, w, h) => { gl.bindTexture(gl.TEXTURE_2D, t.tex); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, src); t.aspect = w / h; t.ready = true; };
+    t.upload = upload;
+    if (p.img) { const im = new Image(); im.decoding = 'async'; im.onload = () => { if (this.ps.gl === gl) { upload(im, im.naturalWidth, im.naturalHeight); this.psKick(); } }; im.src = p.img; }
+    else if (p.video) { const v = document.createElement('video'); v.muted = true; v.loop = true; v.playsInline = true; v.setAttribute('playsinline', ''); v.preload = 'none'; v.src = p.video; t.video = v; }
+    else if (p.type) {
+      const draw = () => {
+        const c = document.createElement('canvas'); c.width = 1600; c.height = 1000; const x = c.getContext('2d');
+        x.fillStyle = '#14172B'; x.fillRect(0, 0, c.width, c.height);
+        x.fillStyle = '#F0805A'; x.font = '600 30px Montserrat, system-ui, sans-serif'; x.fillText(p.meta.toUpperCase().split('').join(String.fromCharCode(8202)), 112, 700);
+        x.fillStyle = '#F2F0EA'; x.font = '400 132px "Instrument Serif", serif';
+        const words = p.title.split(' '), lines = []; let line = '';
+        words.forEach((w) => { const tryL = line ? line + ' ' + w : w; if (x.measureText(tryL).width > 1380 && line) { lines.push(line); line = w; } else line = tryL; });
+        lines.push(line); lines.forEach((l, i) => x.fillText(l, 108, 840 + i * 128 - (lines.length - 1) * 128));
+        if (this.ps.gl === gl) { upload(c, 1600, 1000); this.psKick(); }
+      };
+      if (document.fonts && document.fonts.load) Promise.all([document.fonts.load('400 132px "Instrument Serif"'), document.fonts.load('600 30px Montserrat')]).then(draw, draw); else draw();
+    }
+    return t;
+  }
+  psDraw() {
+    const st = this.ps, gl = st.gl, canvas = document.getElementById('ps-gl'), hit = document.getElementById('ps-hit');
+    if (!canvas || !hit) return;
+    if (canvas !== st.canvas) { st.gl = null; st.glTried = false; this.setState({ psGl: false }); return; }
+    const sr = canvas.getBoundingClientRect(), hr = hit.getBoundingClientRect();
+    const dpr = Math.min(2, window.devicePixelRatio || 1), cw = Math.round(sr.width * dpr), ch = Math.round(sr.height * dpr);
+    if (canvas.width !== cw || canvas.height !== ch) { canvas.width = cw; canvas.height = ch; }
+    gl.viewport(0, 0, cw, ch); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT);
+    const W = hr.width, H = hr.height, cx = hr.left - sr.left + W / 2, cy = hr.top - sr.top + H / 2, G = W * PS_FEEL.gap;
+    const inten = Math.min(1, Math.abs(st.vel) / PS_FEEL.speedForFull);
+    const s = 1 - PS_FEEL.shrink * inten;
+    if (!st.fill) { const c = getComputedStyle(canvas).getPropertyValue('--surface').trim() || '#F4F4F6'; const m = c.match(/^#?([0-9a-f]{6})$/i); const h = m ? m[1] : 'F4F4F6'; st.fill = [0, 2, 4].map((k) => parseInt(h.slice(k, k + 2), 16) / 255); }
+    const u = st.u;
+    gl.uniform2f(u.uRes, sr.width, sr.height); gl.uniform1f(u.uBend, PS_FEEL.bend * inten); gl.uniform1f(u.uRad, 12); gl.uniform3f(u.uFill, st.fill[0], st.fill[1], st.fill[2]);
+    PS_PROJECTS.forEach((p, i) => {
+      const off = i - st.pos; if (Math.abs(off) > 2.4) return;
+      const t = st.tex[i]; if (!t) return;
+      if (t.video && t.video.readyState >= 2 && !t.video.paused) t.upload(t.video, t.video.videoWidth || 16, t.video.videoHeight || 9);
+      const w = W * s, h = H * s, x = cx + off * (W + G) - w / 2, y = cy - h / 2;
+      const qa = W / H, ta = t.aspect, sx = ta > qa ? qa / ta : 1, sy = ta > qa ? 1 : ta / qa, pos = p.pos || [0.5, 0.5];
+      gl.uniform4f(u.uRect, x, y, w, h); gl.uniform2f(u.uSize, w, h);
+      gl.uniform2f(u.uScale, sx, sy); gl.uniform2f(u.uOff, (1 - sx) * pos[0], (1 - sy) * pos[1]);
+      gl.uniform1f(u.uLoaded, t.ready ? 1 : 0); gl.uniform1f(u.uBright, p.bright || 1);
+      gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, t.tex); gl.uniform1i(u.uTex, 0);
+      gl.drawElements(gl.TRIANGLES, st.count, gl.UNSIGNED_SHORT, 0);
+    });
+  }
+  // After scrolling stops inside the slider, glide to the nearest project.
+  psSnap() {
+    const sec = document.getElementById('projects'); if (!sec || this.state.spreadOpen) return;
+    const r = sec.getBoundingClientRect(), vh = window.innerHeight;
+    if (r.top > PS_HDR + 1 || r.bottom < vh - 1) return; // only while the slider fills the screen
+    const step = this.psStep(), t = (PS_HDR - r.top) / step, i = Math.round(Math.max(0, Math.min(PS_PROJECTS.length - 1, t)));
+    if (Math.abs(t - i) * step < 2) return;
+    this.psScrollTo(this.psYFor(i));
+  }
+  psScrollTo(y) {
+    const st = this.ps; this.psCancelSnap();
+    if (!st || st.reduce) { window.scrollTo(0, y); return; }
+    const html = document.documentElement, y0 = window.scrollY, d = y - y0, t0 = performance.now(), dur = PS_FEEL.snapDuration;
+    if (Math.abs(d) < 1) return;
+    st.snapping = true; html.style.scrollSnapType = 'none';
+    const tick = (now) => {
+      if (!st.snapping) return;
+      const k = Math.min(1, (now - t0) / dur), e = 1 - Math.pow(1 - k, 3);
+      window.scrollTo(0, y0 + d * e);
+      if (k < 1) st.snapAnim = requestAnimationFrame(tick); else this.psCancelSnap();
+    };
+    st.snapAnim = requestAnimationFrame(tick);
+  }
+  psCancelSnap() {
+    const st = this.ps; if (!st) return;
+    if (st.snapAnim) cancelAnimationFrame(st.snapAnim); st.snapAnim = 0;
+    if (st.snapping) { st.snapping = false; document.documentElement.style.scrollSnapType = ''; }
+  }
+  psGo(i) { const n = PS_PROJECTS.length; i = Math.max(0, Math.min(n - 1, i)); this.psScrollTo(this.psYFor(i)); }
+  psKey(e) {
+    const i = this.state.psIdx, n = PS_PROJECTS.length;
+    if ((e.key === 'ArrowRight' || e.key === 'ArrowDown') && i < n - 1) { e.preventDefault(); this.psGo(i + 1); }
+    else if ((e.key === 'ArrowLeft' || e.key === 'ArrowUp') && i > 0) { e.preventDefault(); this.psGo(i - 1); }
+    else if (e.key === 'Enter' && e.target && e.target.id === 'ps-stage') { e.preventDefault(); this.psOpenActive(); }
+  }
+  psOpenActive() {
+    const p = PS_PROJECTS[this.state.psIdx]; if (!p) return;
+    if (!p.spread) { window.location.href = p.page; return; }
+    this.psCancelSnap();
+    document.documentElement.style.overflow = 'hidden';
+    const seen = Object.assign({}, this.state.csIn || {}); seen['case-spaces'] = false;
+    this.setState({ spreadOpen: true, csIn: seen }, () => {
+      const sp = document.getElementById('spread'); if (sp) sp.scrollTop = 0;
+      const btn = document.getElementById('spread-close'); if (btn) btn.focus({ preventScroll: true });
+      requestAnimationFrame(() => requestAnimationFrame(() => { const s2 = Object.assign({}, this.state.csIn || {}); s2['case-spaces'] = true; this.setState({ csIn: s2 }); }));
+    });
+  }
+  closeSpread() {
+    document.documentElement.style.overflow = '';
+    this.setState({ spreadOpen: false }, () => { const st = document.getElementById('ps-stage'); if (st) st.focus({ preventScroll: true }); this.psKick(); });
+  }
   componentWillUnmount() {
+    this.psTeardown();
     if (this.csCheck) { window.removeEventListener('scroll', this.csCheck); window.removeEventListener('resize', this.csCheck); }
     clearTimeout(this.cvT); document.removeEventListener("toggle", this.onRoleToggle, true);
     if (this.onPageHide) window.removeEventListener('pagehide', this.onPageHide);
@@ -1881,6 +2199,35 @@ class Component extends DCLogic {
     const slide = this.state.slide;
     const isDark = this.state.theme === 'dark';
     return {
+      psClass: 'ps' + (this.state.psGl ? ' is-gl' : ''),
+      psItems: PS_PROJECTS.map((p, i) => ({
+        title: p.title, meta: p.meta, alt: p.alt, n: String(i + 1).padStart(2, '0'),
+        img: p.img || '', video: p.video || '', type: !!p.type,
+        vStyle: p.bright ? 'filter: brightness(' + p.bright + ')' : '',
+        figCls: 'ps-box ps-fig' + (i === this.state.psIdx ? ' is-on' : ''),
+        figHidden: i === this.state.psIdx ? 'false' : 'true',
+        go: (e) => { if (e && e.preventDefault) e.preventDefault(); this.psGo(i); }
+      })),
+      psNum: String(this.state.psIdx + 1).padStart(2, '0'),
+      psTotal: String(PS_PROJECTS.length).padStart(2, '0'),
+      psMeta: PS_PROJECTS[this.state.psIdx].meta,
+      psTitle: PS_PROJECTS[this.state.psIdx].title,
+      psWords: PS_PROJECTS[this.state.psIdx].title.split(' ').map((w, i) => ({ w, style: '--i: ' + i })),
+      psTitleCls: 'ps-title ' + (this.state.psIdx % 2 ? 'ps-a' : 'ps-b'),
+      psDesc: PS_PROJECTS[this.state.psIdx].desc,
+      psDescCls: 'ps-desc ' + (this.state.psIdx % 2 ? 'ps-a' : 'ps-b'),
+      psOpenLabel: 'Open project: ' + PS_PROJECTS[this.state.psIdx].title,
+      psFirst: this.state.psIdx === 0,
+      psLast: this.state.psIdx === PS_PROJECTS.length - 1,
+      psOpen: () => this.psOpenActive(),
+      psPrev: () => this.psGo(this.state.psIdx - 1),
+      psNext: () => this.psGo(this.state.psIdx + 1),
+      psKey: (e) => this.psKey(e),
+      spreadClass: 'spread' + (this.state.spreadOpen ? ' is-open' : ''),
+      spreadHidden: this.state.spreadOpen ? 'false' : 'true',
+      closeSpread: () => this.closeSpread(),
+      spreadLink: () => { if (this.state.spreadOpen) this.closeSpread(); },
+      spreadKey: (e) => { if (e.key === 'Escape') this.closeSpread(); },
       theme: this.state.theme,
       pol0: this.polClass(0),
       pol1: this.polClass(1),
