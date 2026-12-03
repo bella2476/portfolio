@@ -220,13 +220,22 @@ html{scroll-snap-type:y proximity}
 @keyframes psUpA{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
 @keyframes psUpB{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
 .ps-count{display:flex;align-items:baseline;gap:16px}
+/* Progress: one dash per project; the current one is longer and in the accent colour. */
+.ps-dashes{position:absolute;z-index:2;left:max(var(--gut),calc((100vw - 1200px) / 2));bottom:clamp(6px,2vh,24px);display:flex;gap:2px;margin-left:-8px}
+.ps-dash{all:unset;box-sizing:border-box;display:inline-flex;align-items:center;height:44px;padding:0 8px;cursor:pointer}
+.ps-dash span{display:block;width:28px;height:2px;border-radius:2px;background:var(--line);transition:width .45s cubic-bezier(.2,.7,.2,1),background-color .45s ease}
+.ps-dash:hover span{background:var(--muted)}
+.ps-dash[aria-current="true"] span{width:56px;background:var(--accent)}
+.ps-dash:focus-visible{outline:2px solid var(--accent);outline-offset:-6px;border-radius:4px}
 /* Shorter laptop screens: tighten so a spread always fits. */
 @media (max-height: 800px) and (min-width: 861px){.ps .cs-line{font-size:clamp(30px,3vw,44px)}.ps .cs-para{font-size:16px;line-height:1.55}.ps .cs-stats dd{font-size:clamp(30px,3vw,44px)}}
 @media (max-height: 700px) and (min-width: 861px){.ps .cs-close{display:none}}
 @media (max-width: 860px){
 .ps-stage{display:flex;flex-direction:column}
 .ps-visual{order:-1;flex:0 0 32%;--pad:var(--gut)}
-.ps-box{width:calc((100cqw - var(--pad)) * 1.15);top:auto;bottom:0;translate:none;border-radius:10px 0 0 0;max-height:calc(100cqh - var(--pad))}
+.ps-dashes{top:0;bottom:auto;left:var(--gut)}
+.ps-dash span{width:20px}.ps-dash[aria-current="true"] span{width:40px}
+.ps-box{width:calc((100cqw - var(--pad)) * 1.15);top:auto;bottom:0;translate:none;border-radius:10px 0 0 0;max-height:calc(100cqh - 44px)}
 .ps-text{flex:1;justify-content:flex-start;gap:14px;padding:20px var(--gut) 20px}
 .ps .cs-line{font-size:clamp(28px,8vw,36px)}
 .ps .cs-para{font-size:15px;line-height:1.5}
@@ -795,6 +804,9 @@ html{scroll-snap-type:y proximity}
           </div>
           <p class="cs-close">Want the full story? <a class="cs-link" href="#contact">Let’s talk it through →</a></p>
         </div>
+        <div class="ps-dashes" role="group" aria-label="Projects">
+          <sc-for list="{{psDots}}" as="d" hint-placeholder-count="5"><button type="button" class="ps-dash" aria-label="{{d.label}}" aria-current="{{d.cur}}" onClick="{{d.go}}"><span></span></button></sc-for>
+        </div>
         <div class="ps-visual">
           <sc-for list="{{psItems}}" as="p" hint-placeholder-count="5">
             <figure class="{{p.figCls}}" aria-hidden="{{p.figHidden}}">
@@ -1069,8 +1081,11 @@ const PS_FEEL = {
   speedForFull: 0.045,    // scroll speed at which bend and shrink reach full strength (lower = effect kicks in sooner)
   glide: 0.085,           // how fast the strip catches up with your scroll, per frame (lower = longer, heavier glide)
   screensPerProject: 1,   // how far you scroll to move one project, in screen heights (higher = slower)
-  snapDelay: 140,         // milliseconds of stillness before it snaps to the nearest project
-  snapDuration: 650,      // how long the snap glide takes, in milliseconds
+  snapDelay: 140,         // milliseconds of stillness before it snaps to the nearest project (after dragging the scrollbar)
+  snapDuration: 750,      // how long the glide to the next project takes, in milliseconds
+  intent: 18,             // how much scrolling (mouse wheel / trackpad) counts as "move to the next project" (higher = less sensitive)
+  swipeIntent: 36,        // how far a finger swipe must travel to move to the next project, in pixels
+  gestureGap: 180,        // a pause this long (ms) ends one gesture; the next scroll can then move again
   gap: 0.1                // space between images, as a share of the image width
 };
 // The projects, in order. `spread: true` opens the editorial spread on the page; otherwise the case study page.
@@ -1232,13 +1247,27 @@ class Component extends DCLogic {
       const st = this.ps; if (st.reduce || st.snapping) return;
       clearTimeout(st.snapT); st.snapT = setTimeout(() => { if (!st.touching) this.psSnap(); }, PS_FEEL.snapDelay);
     };
-    this.psOnTouchStart = () => { this.ps.touching = true; this.psCancelSnap(); };
+    this.psOnTouchStart = (e) => { const st = this.ps; st.touching = true; st.ty = e.touches && e.touches[0] ? e.touches[0].clientY : 0; st.tArmed = true; };
+    this.psOnTouchMove = (e) => {
+      const st = this.ps; if (!e.touches || !e.touches[0]) return;
+      const dy = st.ty - e.touches[0].clientY;
+      if (this.psIntent(Math.sign(dy), Math.abs(dy) >= PS_FEEL.swipeIntent, 'touch') && e.cancelable) e.preventDefault();
+    };
     this.psOnTouchEnd = () => { this.ps.touching = false; this.psOnScroll(); };
-    this.psOnWheel = () => this.psCancelSnap();
+    this.psOnWheel = (e) => {
+      const st = this.ps, now = performance.now();
+      if (now - (st.lastWheel || 0) > PS_FEEL.gestureGap && !st.snapping) { st.wArmed = true; st.acc = 0; }
+      st.lastWheel = now;
+      const dy = e.deltaMode === 1 ? e.deltaY * 16 : e.deltaY;
+      if (Math.sign(dy) !== Math.sign(st.acc || 0)) st.acc = 0;
+      st.acc = (st.acc || 0) + dy;
+      if (this.psIntent(Math.sign(dy), Math.abs(st.acc) >= PS_FEEL.intent, 'wheel')) e.preventDefault();
+    };
     this.psOnResize = () => { this.psKick(); };
     window.addEventListener('scroll', this.psOnScroll, { passive: true });
-    window.addEventListener('wheel', this.psOnWheel, { passive: true });
+    window.addEventListener('wheel', this.psOnWheel, { passive: false });
     window.addEventListener('touchstart', this.psOnTouchStart, { passive: true });
+    window.addEventListener('touchmove', this.psOnTouchMove, { passive: false });
     window.addEventListener('touchend', this.psOnTouchEnd, { passive: true });
     window.addEventListener('resize', this.psOnResize);
     this.psKick();
@@ -1246,7 +1275,7 @@ class Component extends DCLogic {
   psTeardown() {
     if (!this.ps) return;
     window.removeEventListener('scroll', this.psOnScroll); window.removeEventListener('wheel', this.psOnWheel);
-    window.removeEventListener('touchstart', this.psOnTouchStart); window.removeEventListener('touchend', this.psOnTouchEnd);
+    window.removeEventListener('touchstart', this.psOnTouchStart); window.removeEventListener('touchmove', this.psOnTouchMove); window.removeEventListener('touchend', this.psOnTouchEnd);
     window.removeEventListener('resize', this.psOnResize);
     if (this.psRaf) cancelAnimationFrame(this.psRaf);
     clearTimeout(this.ps.snapT); this.psCancelSnap();
@@ -1372,7 +1401,26 @@ class Component extends DCLogic {
       gl.drawElements(gl.TRIANGLES, st.count, gl.UNSIGNED_SHORT, 0);
     });
   }
-  // After scrolling stops inside the slider, glide to the nearest project.
+  // Scroll intent: one deliberate scroll or swipe moves exactly one project, then the rest of that gesture is ignored.
+  // Returns true when the slider handles the input (the page should not scroll).
+  psIntent(dir, enough, kind) {
+    const st = this.ps, sec = document.getElementById('projects'); if (!st || !sec || !dir) return false;
+    const n = PS_PROJECTS.length, vh = window.innerHeight, r = sec.getBoundingClientRect(), step = this.psStep();
+    const pinned = r.top <= PS_HDR + 2 && r.bottom >= vh - 2;
+    const enterDown = dir > 0 && r.top > PS_HDR + 2 && r.top < PS_HDR + vh * 0.5;
+    const enterUp = dir < 0 && r.bottom < vh - 2 && r.bottom > vh * 0.5;
+    if (!pinned && !enterDown && !enterUp) return false;
+    const armed = kind === 'touch' ? st.tArmed : st.wArmed;
+    const idx = Math.round(Math.max(0, Math.min(n - 1, (PS_HDR - r.top) / step)));
+    let to = enterDown ? 0 : enterUp ? n - 1 : idx + dir;
+    if (!enterDown && !enterUp && (to < 0 || to > n - 1)) return !armed || st.snapping; // at the ends: let the page carry on, unless mid-gesture
+    if (!armed || st.snapping) return true;   // swallow the rest of this gesture
+    if (!enough) return true;                 // building up intent
+    if (kind === 'touch') st.tArmed = false; else { st.wArmed = false; st.acc = 0; }
+    this.psGo(to);
+    return true;
+  }
+  // After scrolling stops inside the slider (e.g. after dragging the scrollbar), glide to the nearest project.
   psSnap() {
     const sec = document.getElementById('projects'); if (!sec) return;
     const r = sec.getBoundingClientRect(), vh = window.innerHeight;
@@ -2191,6 +2239,7 @@ class Component extends DCLogic {
       psStats: PS_PROJECTS[this.state.psIdx].stats,
       psImpactCls: 'cs-impact ps-up ' + (this.state.psIdx % 2 ? 'ps-a' : 'ps-b'),
       psKey: (e) => this.psKey(e),
+      psDots: PS_PROJECTS.map((p, i) => ({ label: 'Project ' + (i + 1) + ' of ' + PS_PROJECTS.length + ': ' + p.title, cur: i === this.state.psIdx ? 'true' : 'false', go: () => this.psGo(i) })),
       theme: this.state.theme,
       pol0: this.polClass(0),
       pol1: this.polClass(1),
