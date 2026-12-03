@@ -1087,6 +1087,7 @@ const PS_FEEL = {
   swipeIntent: 60,        // how far a finger swipe must travel to move to the next project, in pixels
   gestureGap: 400,        // a pause this long (ms) ends one gesture; the next scroll can then move again
   cooldown: 500,          // after arriving at a project, ignore all scrolling for this long (ms)
+  freshPush: 12,          // how much stronger a new swipe must be than the fading one to count as a new gesture (higher = needs a firmer push)
   gap: 0.1                // space between images, as a share of the image width
 };
 // The projects, in order. `spread: true` opens the editorial spread on the page; otherwise the case study page.
@@ -1257,9 +1258,14 @@ class Component extends DCLogic {
     this.psOnTouchEnd = () => { this.ps.touching = false; this.psOnScroll(); };
     this.psOnWheel = (e) => {
       const st = this.ps, now = performance.now();
-      if (now - (st.lastWheel || 0) > PS_FEEL.gestureGap && !st.snapping && now - (st.snapEnd || 0) > PS_FEEL.cooldown) { st.wArmed = true; st.acc = 0; }
+      const dy = e.deltaMode === 1 ? e.deltaY * 16 : e.deltaY, ady = Math.abs(dy);
+      const rested = !st.snapping && now - (st.snapEnd || 0) > PS_FEEL.cooldown;
+      if (!st.wArmed) {
+        // A new gesture: either a pause, or a fresh push (trackpad coasting only ever fades, a new swipe grows).
+        st.valley = Math.min(st.valley === undefined ? Infinity : st.valley, ady);
+        if (rested && (now - (st.lastWheel || 0) > PS_FEEL.gestureGap || ady >= st.valley * 2 + PS_FEEL.freshPush)) { st.wArmed = true; st.acc = 0; }
+      }
       st.lastWheel = now;
-      const dy = e.deltaMode === 1 ? e.deltaY * 16 : e.deltaY;
       if (Math.sign(dy) !== Math.sign(st.acc || 0)) st.acc = 0;
       if (Math.abs(dy) >= 3) st.acc = (st.acc || 0) + dy; // ignore the faint tail of trackpad coasting
       if (this.psIntent(Math.sign(dy), Math.abs(st.acc) >= PS_FEEL.intent, 'wheel')) e.preventDefault();
@@ -1414,10 +1420,10 @@ class Component extends DCLogic {
     const armed = kind === 'touch' ? st.tArmed : st.wArmed;
     const idx = Math.round(Math.max(0, Math.min(n - 1, (PS_HDR - r.top) / step)));
     let to = enterDown ? 0 : enterUp ? n - 1 : idx + dir;
-    if (!enterDown && !enterUp && (to < 0 || to > n - 1)) return !armed || st.snapping; // at the ends: let the page carry on, unless mid-gesture
+    if (!enterDown && !enterUp && (to < 0 || to > n - 1)) return st.snapping || !armed; // at the ends: a fresh swipe carries the page on; the fading tail of the last move does not
     if (!armed || st.snapping) return true;   // swallow the rest of this gesture
     if (!enough) return true;                 // building up intent
-    if (kind === 'touch') st.tArmed = false; else { st.wArmed = false; st.acc = 0; }
+    if (kind === 'touch') st.tArmed = false; else { st.wArmed = false; st.acc = 0; st.valley = Infinity; }
     this.psGo(to);
     return true;
   }
