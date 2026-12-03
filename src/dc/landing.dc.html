@@ -199,14 +199,14 @@ html{scroll-snap-type:y proximity}
 .ps-stage{--gut:clamp(16px,4vw,40px);position:sticky;top:57px;height:calc(100svh - 57px);overflow:hidden;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);outline:none;border-bottom:1px solid var(--line)}
 .ps-stage:focus-visible{outline:2px solid var(--accent);outline-offset:-6px}
 .ps-text{display:flex;flex-direction:column;justify-content:center;gap:clamp(14px,2.4vh,26px);min-height:0;padding:clamp(28px,5vh,56px) clamp(32px,4.5vw,80px) clamp(28px,5vh,56px) max(var(--gut),calc((100vw - 1200px) / 2))}
-.ps-visual{position:relative;overflow:hidden;background:var(--surface);container-type:size;--pad:clamp(40px,4.5vw,72px)}
+.ps-visual{position:relative;overflow:hidden;background:var(--surface);container-type:size;--pad:clamp(32px,4vw,64px)}
 .ps-gl{position:absolute;inset:0;width:100%;height:100%;display:block;pointer-events:none}
-.ps-box{position:absolute;left:var(--pad);top:50%;translate:0 -50%;width:min((100cqw - var(--pad)) * 1.5,(100cqh - 2 * var(--pad)) * 1.6);aspect-ratio:1.6;border-radius:10px;pointer-events:none}
-.ps-fig{margin:0;overflow:hidden;opacity:0;transition:opacity .5s ease;background:var(--bg);box-shadow:0 30px 60px -30px var(--glass-shadow)}
+.ps-box{position:absolute;inset:var(--pad);pointer-events:none}
+.ps-fig{margin:0;display:flex;align-items:center;justify-content:center;opacity:0;transition:opacity .5s ease}
 .ps-fig.is-on{opacity:1}
-.ps-fig img,.ps-fig video{display:block;width:100%;height:100%;object-fit:cover}
+.ps-fig img,.ps-fig video{display:block;max-width:100%;max-height:100%;width:auto;height:auto;border-radius:10px;box-shadow:0 30px 60px -30px var(--glass-shadow)}
 .ps.is-gl .ps-fig{visibility:hidden}
-.ps-type{display:flex;flex-direction:column;justify-content:flex-end;gap:12px;height:100%;box-sizing:border-box;padding:7%;background:#14172B;color:#F2F0EA}
+.ps-type{display:flex;flex-direction:column;justify-content:flex-end;gap:12px;width:min(100%,100cqh * 1.6 - 2 * var(--pad) * 1.6);aspect-ratio:1.6;box-sizing:border-box;padding:7%;border-radius:10px;background:#14172B;color:#F2F0EA}
 .ps-type span{font-size:13px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:#F0805A}
 .ps-type b{font-family:'Instrument Serif',serif;font-weight:400;font-size:clamp(32px,6cqw,72px);line-height:1}
 .ps-title .w{display:inline-block;overflow:hidden;vertical-align:top;padding-bottom:.1em;margin-bottom:-.1em;margin-right:.24em}
@@ -215,11 +215,12 @@ html{scroll-snap-type:y proximity}
 .ps-title.ps-b .w>span{animation:psRollB .75s cubic-bezier(.2,.7,.2,1) both;animation-delay:calc(var(--i) * 45ms)}
 @keyframes psRollA{from{transform:translateY(105%)}to{transform:none}}
 @keyframes psRollB{from{transform:translateY(105%)}to{transform:none}}
-.ps-up.ps-a{animation:psUpA .7s cubic-bezier(.2,.7,.2,1) both;animation-delay:var(--d,.2s)}
-.ps-up.ps-b{animation:psUpB .7s cubic-bezier(.2,.7,.2,1) both;animation-delay:var(--d,.2s)}
+.ps-up.ps-a{animation:psUpA var(--dur,.7s) cubic-bezier(.2,.7,.2,1) both;animation-delay:var(--d,.2s)}
+.ps-up.ps-b{animation:psUpB var(--dur,.7s) cubic-bezier(.2,.7,.2,1) both;animation-delay:var(--d,.2s)}
 @keyframes psUpA{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
 @keyframes psUpB{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
 .ps-count{display:flex;align-items:baseline;gap:16px}
+.ps-wait>*{opacity:0}
 /* Progress: one dash per project; the current one is longer and in the accent colour. */
 .ps-dashes{position:absolute;z-index:2;left:max(var(--gut),calc((100vw - 1200px) / 2));bottom:clamp(6px,2vh,24px);display:flex;gap:2px;margin-left:-8px}
 .ps-dash{all:unset;box-sizing:border-box;display:inline-flex;align-items:center;height:44px;padding:0 8px;cursor:pointer}
@@ -235,7 +236,7 @@ html{scroll-snap-type:y proximity}
 .ps-visual{order:-1;flex:0 0 32%;--pad:var(--gut)}
 .ps-dashes{top:0;bottom:auto;left:var(--gut)}
 .ps-dash span{width:20px}.ps-dash[aria-current="true"] span{width:40px}
-.ps-box{width:calc((100cqw - var(--pad)) * 1.15);top:auto;bottom:0;translate:none;border-radius:10px 0 0 0;max-height:calc(100cqh - 44px)}
+.ps-box{inset:44px var(--gut) 12px}
 .ps-text{flex:1;justify-content:flex-start;gap:14px;padding:20px var(--gut) 20px}
 .ps .cs-line{font-size:clamp(28px,8vw,36px)}
 .ps .cs-para{font-size:15px;line-height:1.5}
@@ -792,11 +793,11 @@ html{scroll-snap-type:y proximity}
     <section class="{{psClass}}" id="projects" aria-labelledby="ps-h" aria-roledescription="carousel" style="--ps-n: 5">
       <h2 id="ps-h" class="ps-sr">Selected projects</h2>
       <div class="ps-stage" id="ps-stage" tabindex="0" aria-label="Selected projects. Scroll, or use the arrow keys, to move between projects." onKeyDown="{{psKey}}">
-        <div class="ps-text" aria-live="polite">
+        <div class="{{psTextCls}}" aria-live="polite">
           <p class="cs-index ps-count"><b>{{psNum}}</b><span>{{psLabel}}</span><span class="ps-sr"> of {{psTotal}}</span></p>
           <h3 class="{{psTitleCls}}" aria-label="{{psTitle}}"><sc-for list="{{psWords}}" as="w" hint-placeholder-count="6"><span class="w" style="{{w.style}}" aria-hidden="true"><span>{{w.w}}</span></span></sc-for></h3>
-          <p class="{{psParaCls}}" style="--d: .25s">{{psPara}}</p>
-          <div class="{{psImpactCls}}" style="--d: .35s">
+          <p class="{{psParaCls}}" style="--d: .45s; --dur: 1.15s">{{psPara}}</p>
+          <div class="{{psImpactCls}}" style="--d: 1.05s; --dur: .8s">
             <p class="cs-label">Impact</p>
             <dl class="cs-stats">
               <sc-for list="{{psStats}}" as="st" hint-placeholder-count="2"><div><dt>{{st.l}}</dt><dd>{{st.v}}</dd></div></sc-for>
@@ -1133,7 +1134,7 @@ class Component extends DCLogic {
     let seen = false, featAt = 0;
     try { seen = window.sessionStorage.getItem('a2-intro-seen') === '1'; featAt = Number(window.sessionStorage.getItem('a2-feat-at')) || 0; } catch (e) {}
     this.returning = seen;
-    this.state = { psIdx: 0, psGl: false, cvAvail: false, cvBusy: false, cvLabel: 'Download CV', theme: theme, scrolled: false, snap: -1, closing: false, slide: 0, switching: false, copied: '', section: '', loader: seen ? 'off' : 'on', showAllWork: false, frontPol: -1, polOrder: [0, 1, 2, 3], featAt: seen ? featAt : 0, snapFrom: 'grid' };
+    this.state = { psIdx: 0, psPlay: 0, psSeen: false, psArmed: false, psGl: false, cvAvail: false, cvBusy: false, cvLabel: 'Download CV', theme: theme, scrolled: false, snap: -1, closing: false, slide: 0, switching: false, copied: '', section: '', loader: seen ? 'off' : 'on', showAllWork: false, frontPol: -1, polOrder: [0, 1, 2, 3], featAt: seen ? featAt : 0, snapFrom: 'grid' };
   }
   componentDidMount() {
     this.psInit();
@@ -1271,6 +1272,7 @@ class Component extends DCLogic {
       if (this.psIntent(Math.sign(dy), Math.abs(st.acc) >= PS_FEEL.intent, 'wheel')) e.preventDefault();
     };
     this.psOnResize = () => { this.psKick(); };
+    if (!reduce) this.setState({ psArmed: true });
     window.addEventListener('scroll', this.psOnScroll, { passive: true });
     window.addEventListener('wheel', this.psOnWheel, { passive: false });
     window.addEventListener('touchstart', this.psOnTouchStart, { passive: true });
@@ -1285,6 +1287,7 @@ class Component extends DCLogic {
     window.removeEventListener('touchstart', this.psOnTouchStart); window.removeEventListener('touchmove', this.psOnTouchMove); window.removeEventListener('touchend', this.psOnTouchEnd);
     window.removeEventListener('resize', this.psOnResize);
     if (this.psRaf) cancelAnimationFrame(this.psRaf);
+    this.psCountStop();
     clearTimeout(this.ps.snapT); this.psCancelSnap();
   }
   psKick() { if (this.ps && !this.psRaf) { this.ps.last = performance.now(); this.psRaf = requestAnimationFrame(this.psFrameB); } }
@@ -1304,7 +1307,11 @@ class Component extends DCLogic {
     const v = (st.pos - st.prev) / (dt * 60); st.prev = st.pos; st.vel += (v - st.vel) * 0.2;
     if (Math.abs(st.target - st.pos) < 0.0004) { st.pos = st.target; }
     const idx = Math.round(st.pos);
-    if (idx !== this.state.psIdx) this.setState({ psIdx: idx });
+    if (idx !== this.state.psIdx) { this.psCountStop(); this.setState({ psIdx: idx }, () => this.psCountUp()); }
+    // Arriving at the slider (its middle crosses the middle of the screen): play the text in.
+    const arrived = r.top < vh * 0.5 && r.bottom > vh * 0.5;
+    if (arrived && !st.arrived) { st.arrived = true; this.psCountStop(); this.setState({ psSeen: true, psPlay: this.state.psPlay + 1 }, () => this.psCountUp()); }
+    else if (!arrived && st.arrived) st.arrived = false;
     this.psMedia(onScreen, idx);
     if (st.gl && onScreen) this.psDraw();
     const moving = Math.abs(st.target - st.pos) > 0.0004 || Math.abs(st.vel) > 0.0002;
@@ -1365,7 +1372,7 @@ class Component extends DCLogic {
     const upload = (src, w, h) => { gl.bindTexture(gl.TEXTURE_2D, t.tex); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, src); t.aspect = w / h; t.ready = true; };
     t.upload = upload;
     if (p.img) { const im = new Image(); im.decoding = 'async'; im.onload = () => { if (this.ps.gl === gl) { upload(im, im.naturalWidth, im.naturalHeight); this.psKick(); } }; im.src = p.img; }
-    else if (p.video) { const v = document.createElement('video'); v.muted = true; v.loop = true; v.playsInline = true; v.setAttribute('playsinline', ''); v.preload = 'none'; v.src = p.video; t.video = v; }
+    else if (p.video) { const v = document.createElement('video'); v.muted = true; v.loop = true; v.playsInline = true; v.setAttribute('playsinline', ''); v.preload = 'metadata'; v.addEventListener('loadedmetadata', () => { if (v.videoWidth) { t.aspect = v.videoWidth / v.videoHeight; this.psKick(); } }); v.src = p.video; t.video = v; }
     else if (p.type) {
       const draw = () => {
         const c = document.createElement('canvas'); c.width = 1600; c.height = 1000; const x = c.getContext('2d');
@@ -1399,14 +1406,45 @@ class Component extends DCLogic {
       const off = i - st.pos; if (Math.abs(off) > 2.4) return;
       const t = st.tex[i]; if (!t) return;
       if (t.video && t.video.readyState >= 2 && !t.video.paused) t.upload(t.video, t.video.videoWidth || 16, t.video.videoHeight || 9);
-      const w = W * s, h = H * s, x = cx + off * (W + G) - w / 2, y = cy - h / 2;
-      const qa = W / H, ta = t.aspect, sx = ta > qa ? qa / ta : 1, sy = ta > qa ? 1 : ta / qa, pos = p.pos || [0.5, 0.5];
+      // Fit the whole asset inside the box at its own shape (nothing cropped).
+      const ta = t.aspect, fw = ta > W / H ? W : H * ta, fh = ta > W / H ? W / ta : H;
+      const w = fw * s, h = fh * s, x = cx + off * (W + G) - w / 2, y = cy - h / 2;
+      const sx = 1, sy = 1, pos = [0, 0];
       gl.uniform4f(u.uRect, x, y, w, h); gl.uniform2f(u.uSize, w, h);
       gl.uniform2f(u.uScale, sx, sy); gl.uniform2f(u.uOff, (1 - sx) * pos[0], (1 - sy) * pos[1]);
       gl.uniform1f(u.uLoaded, t.ready ? 1 : 0); gl.uniform1f(u.uBright, p.bright || 1);
       gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, t.tex); gl.uniform1i(u.uTex, 0);
       gl.drawElements(gl.TRIANGLES, st.count, gl.UNSIGNED_SHORT, 0);
     });
+  }
+  // Impact numbers count up quickly, then land on the real figure. Years (e.g. 2024) are left alone.
+  psCountUp() {
+    if (!this.ps || this.ps.reduce) return;
+    const nodes = [...document.querySelectorAll('#projects .cs-stats dd')].map((el) => el.firstChild).filter((n) => n && n.nodeType === 3);
+    if (!nodes.length) return;
+    const finals = nodes.map((n) => n.nodeValue), re = /\d+(?:\.\d+)?/g;
+    const at = (str, k) => str.replace(re, (m) => {
+      const v = parseFloat(m), dec = (m.split('.')[1] || '').length;
+      if (!dec && v >= 1900 && v <= 2100) return m;
+      return (v * k).toFixed(dec);
+    });
+    this.psCounting = { nodes, finals };
+    nodes.forEach((n, i) => { n.nodeValue = at(finals[i], 0); });
+    const DELAY = 1050, DUR = 750; // starts as the Impact block fades in
+    this.psCountT = setTimeout(() => {
+      const t0 = performance.now();
+      const tick = (now) => {
+        const k = Math.min(1, (now - t0) / DUR), e = 1 - Math.pow(1 - k, 4);
+        nodes.forEach((n, i) => { n.nodeValue = k < 1 ? at(finals[i], e) : finals[i]; });
+        if (k < 1) this.psCountRaf = requestAnimationFrame(tick); else this.psCounting = null;
+      };
+      this.psCountRaf = requestAnimationFrame(tick);
+    }, DELAY);
+  }
+  psCountStop() {
+    clearTimeout(this.psCountT); cancelAnimationFrame(this.psCountRaf);
+    const c = this.psCounting; this.psCounting = null;
+    if (c) c.nodes.forEach((n, i) => { n.nodeValue = c.finals[i]; });
   }
   // Scroll intent: one deliberate scroll or swipe moves exactly one project, then the rest of that gesture is ignored.
   // Returns true when the slider handles the input (the page should not scroll).
@@ -2240,11 +2278,12 @@ class Component extends DCLogic {
       psLabel: PS_PROJECTS[this.state.psIdx].label,
       psTitle: PS_PROJECTS[this.state.psIdx].headline,
       psWords: PS_PROJECTS[this.state.psIdx].headline.split(' ').map((w, i) => ({ w, style: '--i: ' + i })),
-      psTitleCls: 'cs-line ps-title ' + (this.state.psIdx % 2 ? 'ps-a' : 'ps-b'),
+      psTextCls: 'ps-text' + (this.state.psArmed && !this.state.psSeen ? ' ps-wait' : ''),
+      psTitleCls: 'cs-line ps-title ' + ((this.state.psIdx + this.state.psPlay) % 2 ? 'ps-a' : 'ps-b'),
       psPara: PS_PROJECTS[this.state.psIdx].para,
-      psParaCls: 'cs-para ps-up ' + (this.state.psIdx % 2 ? 'ps-a' : 'ps-b'),
+      psParaCls: 'cs-para ps-up ' + ((this.state.psIdx + this.state.psPlay) % 2 ? 'ps-a' : 'ps-b'),
       psStats: PS_PROJECTS[this.state.psIdx].stats,
-      psImpactCls: 'cs-impact ps-up ' + (this.state.psIdx % 2 ? 'ps-a' : 'ps-b'),
+      psImpactCls: 'cs-impact ps-up ' + ((this.state.psIdx + this.state.psPlay) % 2 ? 'ps-a' : 'ps-b'),
       psKey: (e) => this.psKey(e),
       psDots: PS_PROJECTS.map((p, i) => ({ label: 'Project ' + (i + 1) + ' of ' + PS_PROJECTS.length + ': ' + p.title, cur: i === this.state.psIdx ? 'true' : 'false', go: () => this.psGo(i) })),
       theme: this.state.theme,
