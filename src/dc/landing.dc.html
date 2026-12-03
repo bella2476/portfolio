@@ -831,7 +831,7 @@ html{scroll-snap-type:y proximity}
         <sc-for list="{{psChapters}}" as="ch" hint-placeholder-count="2">
         <div class="{{ch.cls}}" aria-hidden="{{ch.hidden}}">
           <div class="ps-chapter-in">
-            <p class="{{ch.up}}" style="--d: .1s; --dur: .9s"><b>00</b><span>{{ch.label}}</span></p>
+            <p class="{{ch.up}}" style="--d: .1s; --dur: .9s"><span>{{ch.label}}</span></p>
             <h2 class="{{ch.head}}" aria-label="{{ch.title}}"><sc-for list="{{ch.words}}" as="cw" hint-placeholder-count="5"><span class="cw" aria-hidden="true"><sc-for list="{{cw.l}}" as="cl" hint-placeholder-count="6"><span class="cl" style="{{cl.s}}">{{cl.c}}</span></sc-for></span> </sc-for></h2>
             <sc-if value="{{ch.lead}}" hint-placeholder-val="{{ true }}"><p class="{{ch.up}} ps-ch-lead" style="--d: 1.35s">{{ch.lead}}</p></sc-if>
             <p class="{{ch.up}} ps-ch-para" style="{{ch.paraStyle}}">{{ch.para}}</p>
