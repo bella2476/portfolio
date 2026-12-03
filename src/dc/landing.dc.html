@@ -196,7 +196,7 @@ html{scroll-snap-type:y proximity}
    the visuals glide, bend and snap in WebGL; the text rolls in. Falls back to a simple fade. ===== */
 .ps-sr{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
 .ps{position:relative;box-sizing:border-box;width:100vw;margin:0 0 clamp(48px,7vw,96px) calc(50% - 50vw);height:calc((var(--ps-n) - 1) * var(--ps-spp, 1) * 100lvh + 100svh - 57px)}
-.ps-stage{--gut:clamp(16px,4vw,40px);position:sticky;top:57px;height:calc(100svh - 57px);overflow:hidden;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);outline:none;border-bottom:1px solid var(--line)}
+.ps-stage{touch-action:pan-y;overscroll-behavior-x:none;--gut:clamp(16px,4vw,40px);position:sticky;top:57px;height:calc(100svh - 57px);overflow:hidden;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);outline:none;border-bottom:1px solid var(--line)}
 .ps-stage:focus-visible{outline:2px solid var(--accent);outline-offset:-6px}
 .ps-text{display:flex;flex-direction:column;justify-content:center;gap:clamp(14px,2.4vh,26px);min-height:0;padding:clamp(28px,5vh,56px) clamp(32px,4.5vw,80px) clamp(28px,5vh,56px) max(var(--gut),calc((100vw - 1200px) / 2))}
 .ps-visual{position:relative;overflow:hidden;background:var(--surface);transition:background-color .35s ease;container-type:size;--pad:clamp(32px,4vw,64px)}
@@ -355,6 +355,9 @@ html{scroll-snap-type:y proximity}
 .loader.is-leaving .ld-bg,.loader.is-leaving .ld-grid{opacity:0;transition:opacity .6s ease .1s}
 .loader.is-leaving{pointer-events:none}
 .loader.is-leaving .ld-type{color:var(--ink);transition:color .6s ease .1s}
+/* The intro is a full screen of its own, so the slider never peeks up below it. */
+#top{min-height:calc(100svh - 77px);display:flex;flex-direction:column;justify-content:center}
+#top>div{width:100%;box-sizing:border-box}
 #top > div > :not(h1){transition:opacity .6s ease .25s,transform .8s cubic-bezier(.2,.8,.2,1) .2s}
 .a2.is-loading #top > div > :not(h1){opacity:0;transform:translateY(28px)}
 .a2.is-loading #top h1,.a2.is-handoff #top h1{opacity:0}
@@ -786,9 +789,9 @@ html{scroll-snap-type:y proximity}
   </section>
 
   <section id="work" style="max-width: 1200px; margin: 0 auto; padding: 0 clamp(16px, 4vw, 40px) 96px">
-    <section class="{{psClass}}" id="projects" aria-labelledby="ps-h" aria-roledescription="carousel" style="--ps-n: 6">
+    <section class="{{psClass}}" id="projects" aria-labelledby="ps-h" aria-roledescription="carousel" style="--ps-n: 1">
       <h2 id="ps-h" class="ps-sr">Selected projects</h2>
-      <div class="ps-stage" id="ps-stage" tabindex="0" aria-label="Selected projects. Scroll, or use the arrow keys, to move between projects." onKeyDown="{{psKey}}">
+      <div class="ps-stage" id="ps-stage" tabindex="0" aria-label="Selected work. Swipe sideways, or use the left and right arrow keys, to move between slides." onKeyDown="{{psKey}}">
         <div class="{{psTextCls}}" aria-live="polite">
           <p class="cs-index ps-count"><b>{{psNum}}</b><span>{{psLabel}}</span><span class="ps-sr">{{psTotal}}</span></p>
           <h3 class="{{psTitleCls}}" aria-label="{{psTitle}}"><sc-for list="{{psWords}}" as="w" hint-placeholder-count="6"><span class="w" style="{{w.style}}" aria-hidden="true"><span>{{w.w}}</span></span></sc-for></h3>
@@ -812,13 +815,7 @@ html{scroll-snap-type:y proximity}
               <sc-if value="{{p.type}}" hint-placeholder-val="{{ false }}"><div class="ps-type"><span>{{p.meta}}</span><b>{{p.title}}</b></div></sc-if>
             </figure>
           </sc-for>
-          <div class="{{psTocCls}}" aria-hidden="{{psTocHidden}}">
-            <ol class="cs-toc" aria-label="Projects in this section">
-              <sc-for list="{{psToc}}" as="t" hint-placeholder-count="5">
-                <li><a href="#projects" tabindex="{{t.tab}}" onClick="{{t.go}}"><b>{{t.n}}</b><span>{{t.title}}</span><em>{{t.meta}}</em></a></li>
-              </sc-for>
-            </ol>
-          </div>
+          <!-- Cover slide: right-hand panel left empty for now (Bella will add something here). -->
           <div class="ps-box" id="ps-hit" aria-hidden="true"></div>
         </div>
       </div>
@@ -1254,33 +1251,44 @@ class Component extends DCLogic {
     if (typeof window === 'undefined' || /jsdom/i.test(navigator.userAgent || '')) return;
     document.documentElement.style.setProperty('--ps-spp', String(PS_FEEL.screensPerProject));
     const reduce = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
-    this.ps = { pos: 0, prev: 0, target: 0, vel: 0, last: 0, reduce, gl: null, canvas: null, tex: [], touching: false, snapping: false, snapT: 0 };
+    this.ps = { slide: 0, pos: 0, prev: 0, target: 0, vel: 0, last: 0, reduce, gl: null, canvas: null, tex: [], touching: false, snapping: false, snapT: 0 };
     this.psFrameB = (t) => this.psFrame(t);
     this.psOnScroll = () => {
       this.psKick();
       const st = this.ps; if (st.reduce || st.snapping) return;
       clearTimeout(st.snapT); st.snapT = setTimeout(() => { if (!st.touching) this.psSnap(); }, PS_FEEL.snapDelay);
     };
-    this.psOnTouchStart = (e) => { const st = this.ps; st.touching = true; st.ty = e.touches && e.touches[0] ? e.touches[0].clientY : 0; st.tArmed = !st.snapping && performance.now() - (st.snapEnd || 0) > PS_FEEL.cooldown; };
+    this.psOnTouchStart = (e) => {
+      const st = this.ps, t = e.touches && e.touches[0]; st.touching = true; st.tAxis = '';
+      st.tx = t ? t.clientX : 0; st.ty = t ? t.clientY : 0; st.tOnSlider = !!(e.target.closest && e.target.closest('#projects'));
+      st.tArmed = !st.snapping && performance.now() - (st.snapEnd || 0) > PS_FEEL.cooldown;
+      if (st.swallow === 'touch') st.swallow = '';
+    };
     this.psOnTouchMove = (e) => {
-      const st = this.ps; if (!e.touches || !e.touches[0]) return;
-      const dy = st.ty - e.touches[0].clientY;
-      if (this.psIntent(Math.sign(dy), Math.abs(dy) >= PS_FEEL.swipeIntent, 'touch') && e.cancelable) e.preventDefault();
+      const st = this.ps, t = e.touches && e.touches[0]; if (!t) return;
+      const dx = st.tx - t.clientX, dy = st.ty - t.clientY;
+      if (!st.tAxis && Math.max(Math.abs(dx), Math.abs(dy)) > 10) st.tAxis = Math.abs(dx) > Math.abs(dy) ? 'x' : 'y';
+      if (st.tAxis === 'x') { if (st.tOnSlider) this.psSideways(Math.sign(dx), Math.abs(dx) >= PS_FEEL.swipeIntent, 'touch'); }
+      else if (st.tAxis === 'y' && this.psSection(Math.sign(dy), Math.abs(dy) >= PS_FEEL.swipeIntent, 'touch') && e.cancelable) e.preventDefault();
     };
     this.psOnTouchEnd = () => { this.ps.touching = false; this.psOnScroll(); };
     this.psOnWheel = (e) => {
-      const st = this.ps, now = performance.now();
-      const dy = e.deltaMode === 1 ? e.deltaY * 16 : e.deltaY, ady = Math.abs(dy);
+      const st = this.ps, now = performance.now(), k = e.deltaMode === 1 ? 16 : 1;
+      const dx = e.deltaX * k, dy = e.deltaY * k, axis = Math.abs(dx) > Math.abs(dy) ? 'x' : 'y', d = axis === 'x' ? dx : dy, ad = Math.abs(d);
+      const onSlider = !!(e.target.closest && e.target.closest('#projects'));
       const rested = !st.snapping && now - (st.snapEnd || 0) > PS_FEEL.cooldown;
       if (!st.wArmed) {
         // A new gesture: either a pause, or a fresh push (trackpad coasting only ever fades, a new swipe grows).
-        st.valley = Math.min(st.valley === undefined ? Infinity : st.valley, ady);
-        if (rested && (now - (st.lastWheel || 0) > PS_FEEL.gestureGap || ady >= st.valley * 2 + PS_FEEL.freshPush)) { st.wArmed = true; st.acc = 0; }
+        st.valley = Math.min(st.valley === undefined ? Infinity : st.valley, ad);
+        if (rested && (now - (st.lastWheel || 0) > PS_FEEL.gestureGap || ad >= st.valley * 2 + PS_FEEL.freshPush)) { st.wArmed = true; st.acc = 0; if (st.swallow === 'wheel') st.swallow = ''; }
       }
       st.lastWheel = now;
-      if (Math.sign(dy) !== Math.sign(st.acc || 0)) st.acc = 0;
-      if (Math.abs(dy) >= 3) st.acc = (st.acc || 0) + dy; // ignore the faint tail of trackpad coasting
-      if (this.psIntent(Math.sign(dy), Math.abs(st.acc) >= PS_FEEL.intent, 'wheel')) e.preventDefault();
+      if (axis !== st.wAxis || Math.sign(d) !== Math.sign(st.acc || 0)) { st.acc = 0; st.wAxis = axis; }
+      if (ad >= 3) st.acc = (st.acc || 0) + d; // ignore the faint tail of trackpad coasting
+      const enough = Math.abs(st.acc) >= PS_FEEL.intent;
+      if ((st.swallow === 'wheel' || st.snapping) && axis === 'y') { e.preventDefault(); return; }
+      if (axis === 'x') { if (onSlider) { e.preventDefault(); this.psSideways(Math.sign(d), enough, 'wheel'); } }
+      else if (this.psSection(Math.sign(d), enough, 'wheel')) e.preventDefault();
     };
     this.psOnResize = () => { this.psKick(); };
     if (!reduce) this.setState({ psArmed: true });
@@ -1311,7 +1319,7 @@ class Component extends DCLogic {
     const dt = Math.min(0.05, Math.max(0.001, (now - st.last) / 1000)); st.last = now;
     const n = PS_PROJECTS.length, vh = window.innerHeight, r = sec.getBoundingClientRect();
     const near = r.bottom > -vh && r.top < vh * 2, onScreen = r.bottom > 0 && r.top < vh;
-    st.target = Math.max(0, Math.min(n - 1, (PS_HDR - r.top) / this.psStep()));
+    st.target = st.slide || 0;
     if (near && !st.gl && !st.glTried && !st.reduce) this.psGlInit();
     if (!st.gl) st.pos = st.target;
     else st.pos += (st.target - st.pos) * (1 - Math.pow(1 - PS_FEEL.glide, dt * 60));
@@ -1325,7 +1333,7 @@ class Component extends DCLogic {
     else if (!arrived && st.arrived) st.arrived = false;
     // Slides with their own panel colour (asset tracking): the panel changes colour first, then the asset fades in;
     // when leaving, the asset fades out first, then the panel changes back.
-    const dest = Math.round(Math.max(0, Math.min(n - 1, st.target + (st.snapping && st.destY !== undefined ? (st.destY - window.scrollY) / this.psStep() : 0))));
+    const dest = st.slide || 0;
     let fading = false; st.fade = st.fade || {};
     PS_PROJECTS.forEach((p, i) => {
       if (!p.panel) return;
@@ -1470,44 +1478,60 @@ class Component extends DCLogic {
     if (c) c.set(1);
   }
 
-  // Scroll intent: one deliberate scroll or swipe moves exactly one project, then the rest of that gesture is ignored.
-  // Returns true when the slider handles the input (the page should not scroll).
-  psIntent(dir, enough, kind) {
-    const st = this.ps, sec = document.getElementById('projects'); if (!st || !sec || !dir) return false;
-    const n = PS_PROJECTS.length, vh = window.innerHeight, r = sec.getBoundingClientRect(), step = this.psStep();
-    const pinned = r.top <= PS_HDR + 2 && r.bottom >= vh - 2;
-    const enterDown = dir > 0 && r.top > PS_HDR + 2 && r.top < PS_HDR + vh * 0.5;
-    const enterUp = dir < 0 && r.bottom < vh - 2 && r.bottom > vh * 0.5;
-    if (!pinned && !enterDown && !enterUp) return false;
+  // Sideways gesture on the slider: one deliberate swipe moves exactly one slide, then the rest of that gesture is ignored.
+  psSideways(dir, enough, kind) {
+    const st = this.ps; if (!st || !dir) return;
     const armed = kind === 'touch' ? st.tArmed : st.wArmed;
-    const idx = Math.round(Math.max(0, Math.min(n - 1, (PS_HDR - r.top) / step)));
-    let to = enterDown ? 0 : enterUp ? n - 1 : idx + dir;
-    if (!enterDown && !enterUp && (to < 0 || to > n - 1)) return st.snapping || !armed; // at the ends: a fresh swipe carries the page on; the fading tail of the last move does not
+    if (!armed || !enough) return;
+    if (kind === 'touch') st.tArmed = false; else { st.wArmed = false; st.acc = 0; st.valley = Infinity; }
+    const to = st.slide + dir; if (to < 0 || to > PS_PROJECTS.length - 1) return;
+    st.snapEnd = performance.now(); // a short rest before the next move
+    this.psGo(to);
+  }
+  // Up/down near the slider: glide the page to the slider, or from it to the next (or previous) section.
+  // Returns true when it handles the input (the page should not scroll by itself).
+  psSection(dir, enough, kind) {
+    const st = this.ps, sec = document.getElementById('projects'); if (!st || !sec || !dir) return false;
+    const vh = window.innerHeight, r = sec.getBoundingClientRect();
+    const aligned = Math.abs(r.top - PS_HDR) <= 2;
+    const enterDown = dir > 0 && r.top > PS_HDR + 2 && r.top <= vh + 4;
+    const enterUp = dir < 0 && r.top < PS_HDR - 2 && r.bottom > vh * 0.5;
+    if (!aligned && !enterDown && !enterUp) return false;
+    const armed = kind === 'touch' ? st.tArmed : st.wArmed;
     if (!armed || st.snapping) return true;   // swallow the rest of this gesture
     if (!enough) return true;                 // building up intent
     if (kind === 'touch') st.tArmed = false; else { st.wArmed = false; st.acc = 0; st.valley = Infinity; }
-    this.psGo(to);
+    let y;
+    if (!aligned) y = () => this.psYFor(0);
+    else if (dir > 0) {
+      // The next visible block after the slider (the grid of other work), with a little breathing room.
+      let nx = sec.nextElementSibling; while (nx && (nx.hidden || !nx.getClientRects().length)) nx = nx.nextElementSibling;
+      nx = nx || document.getElementById('journey');
+      y = nx ? () => window.scrollY + nx.getBoundingClientRect().top - PS_HDR - 32 : window.scrollY + vh;
+    }
+    else y = 0; // back to the intro at the top of the page
+    st.swallow = kind; // ignore the rest of this gesture, even once the page has moved on
+    this.psScrollTo(y);
     return true;
   }
   // After scrolling stops inside the slider (e.g. after dragging the scrollbar), glide to the nearest project.
   psSnap() {
     const sec = document.getElementById('projects'); if (!sec) return;
-    const r = sec.getBoundingClientRect(), vh = window.innerHeight;
-    if (r.top > PS_HDR + 1 || r.bottom < vh - 1) return; // only while the slider fills the screen
-    const step = this.psStep(), t = (PS_HDR - r.top) / step, i = Math.round(Math.max(0, Math.min(PS_PROJECTS.length - 1, t)));
-    if (Math.abs(t - i) * step < 2) return;
-    this.psScrollTo(this.psYFor(i));
+    const off = sec.getBoundingClientRect().top - PS_HDR;
+    if (Math.abs(off) > 2 && Math.abs(off) < window.innerHeight * 0.2) this.psScrollTo(() => this.psYFor(0));
   }
   psScrollTo(y) {
     const st = this.ps; this.psCancelSnap();
     if (!st || st.reduce) { window.scrollTo(0, y); return; }
-    const html = document.documentElement, y0 = window.scrollY, d = y - y0, t0 = performance.now(), dur = PS_FEEL.snapDuration;
-    if (Math.abs(d) < 1) return;
+    // y can be a function, re-read every frame, so the glide lands right even if the layout shifts (the header shrinks as the page scrolls).
+    const yAt = typeof y === 'function' ? y : () => y;
+    const html = document.documentElement, y0 = window.scrollY, t0 = performance.now(), dur = PS_FEEL.snapDuration;
+    if (Math.abs(yAt() - y0) < 1) return;
     st.snapping = true; st.destY = y; html.style.scrollSnapType = 'none';
     const tick = (now) => {
       if (!st.snapping) return;
       const k = Math.min(1, (now - t0) / dur), e = 1 - Math.pow(1 - k, 3);
-      window.scrollTo(0, y0 + d * e);
+      window.scrollTo(0, y0 + (yAt() - y0) * e);
       if (k < 1) st.snapAnim = requestAnimationFrame(tick); else this.psCancelSnap();
     };
     st.snapAnim = requestAnimationFrame(tick);
@@ -1517,11 +1541,11 @@ class Component extends DCLogic {
     if (st.snapAnim) cancelAnimationFrame(st.snapAnim); st.snapAnim = 0;
     if (st.snapping) { st.snapping = false; st.snapEnd = performance.now(); document.documentElement.style.scrollSnapType = ''; }
   }
-  psGo(i) { const n = PS_PROJECTS.length; i = Math.max(0, Math.min(n - 1, i)); this.psScrollTo(this.psYFor(i)); }
+  psGo(i) { const st = this.ps; if (!st) return; st.slide = Math.max(0, Math.min(PS_PROJECTS.length - 1, i)); this.psKick(); }
   psKey(e) {
     const i = this.state.psIdx, n = PS_PROJECTS.length;
-    if ((e.key === 'ArrowRight' || e.key === 'ArrowDown') && i < n - 1) { e.preventDefault(); this.psGo(i + 1); }
-    else if ((e.key === 'ArrowLeft' || e.key === 'ArrowUp') && i > 0) { e.preventDefault(); this.psGo(i - 1); }
+    if (e.key === 'ArrowRight' && i < n - 1) { e.preventDefault(); this.psGo(i + 1); }
+    else if (e.key === 'ArrowLeft' && i > 0) { e.preventDefault(); this.psGo(i - 1); }
   }
   componentWillUnmount() {
     this.psTeardown();
@@ -2301,12 +2325,6 @@ class Component extends DCLogic {
       psTotal: PS_PROJECTS[this.state.psIdx].cover ? '' : ' of ' + String(PS_PROJECTS.length - 1).padStart(2, '0'),
       psLead: PS_PROJECTS[this.state.psIdx].lead || '',
       psLeadCls: 'cs-lead ps-up ' + ((this.state.psIdx + this.state.psPlay) % 2 ? 'ps-a' : 'ps-b'),
-      psToc: PS_PROJECTS.map((p, i) => ({ p, i })).filter((x) => !x.p.cover).map(({ p, i }) => ({
-        n: String(i).padStart(2, '0'), title: p.title, meta: p.meta, tab: this.state.psIdx === 0 ? '0' : '-1',
-        go: (e) => { if (e && e.preventDefault) e.preventDefault(); this.psGo(i); }
-      })),
-      psTocCls: 'ps-toc' + (this.state.psIdx === 0 ? ' is-on' : ''),
-      psTocHidden: this.state.psIdx === 0 ? 'false' : 'true',
       psLabel: PS_PROJECTS[this.state.psIdx].label,
       psTitle: PS_PROJECTS[this.state.psIdx].headline,
       psWords: PS_PROJECTS[this.state.psIdx].headline.split(' ').map((w, i) => ({ w, style: '--i: ' + i })),
