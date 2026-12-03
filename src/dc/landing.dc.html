@@ -223,6 +223,13 @@ html{scroll-snap-type:y proximity}
 @keyframes psUpB{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
 .ps-count{display:flex;align-items:baseline;gap:16px}
 .ps-wait>*{opacity:0}
+/* Cover slide: the project list sits in the visual panel and fades out as the first project glides in. */
+.ps-none{display:none!important}
+.ps-text .cs-lead{max-width:44ch;margin:0!important}
+.ps-text>.ps-count{order:1}.ps-text>.ps-title{order:2}.ps-text>.cs-lead{order:3!important}.ps-text>.cs-para{order:4}.ps-text>.cs-impact{order:5}
+.ps-toc{position:absolute;inset:0;z-index:2;display:flex;align-items:center;padding:0 var(--pad);opacity:0;visibility:hidden;transition:opacity .45s ease,visibility 0s linear .45s}
+.ps-toc.is-on{opacity:1;visibility:visible;transition:opacity .6s ease .15s,visibility 0s}
+.ps-toc .cs-toc{max-width:none}
 /* Progress: one dash per project; the current one is longer and in the accent colour. */
 .ps-dashes{position:absolute;z-index:2;left:max(var(--gut),calc((100vw - 1200px) / 2));bottom:clamp(6px,2vh,24px);display:flex;gap:2px;margin-left:-8px}
 .ps-dash{all:unset;box-sizing:border-box;display:inline-flex;align-items:center;height:44px;padding:0 8px;cursor:pointer}
@@ -236,6 +243,9 @@ html{scroll-snap-type:y proximity}
 .ps-stage{display:flex;flex-direction:column}
 .ps-visual{order:-1;flex:0 0 32%;--pad:var(--gut)}
 .ps-dashes{top:0;bottom:auto;left:var(--gut)}
+.ps-toc{align-items:flex-end;padding:44px var(--gut) 8px}
+.ps-toc .cs-toc li>a{padding:7px 0;font-size:14px;gap:10px}.ps-toc .cs-toc em{display:none}.ps-toc .cs-toc li>a,.ps-toc .cs-toc li{grid-template-columns:24px minmax(0,1fr)}
+.ps-text .cs-lead{font-size:15px}
 .ps-dash span{width:20px}.ps-dash[aria-current="true"] span{width:40px}
 .ps-box{inset:44px var(--gut) 12px}
 .ps-text{flex:1;justify-content:flex-start;gap:14px;padding:20px var(--gut) 20px}
@@ -245,6 +255,7 @@ html{scroll-snap-type:y proximity}
 .ps .cs-stats dt{font-size:15px}
 }
 @media (max-width: 860px) and (max-height: 760px){.ps .cs-para{display:none}}
+@media (max-width: 860px) and (max-height: 760px){.ps .ps-on-cover .cs-para{display:block}.ps-toc .cs-toc li>a{padding:4px 0;font-size:13px}}
 @media (prefers-reduced-motion: reduce){
 .ps-title.ps-a .w>span,.ps-title.ps-b .w>span{animation:none}
 .ps-title.ps-a,.ps-up.ps-a{animation:psFadeA .4s ease both}.ps-title.ps-b,.ps-up.ps-b{animation:psFadeB .4s ease both}
@@ -775,27 +786,13 @@ html{scroll-snap-type:y proximity}
   </section>
 
   <section id="work" style="max-width: 1200px; margin: 0 auto; padding: 0 clamp(16px, 4vw, 40px) 96px">
-    <article class="{{coverClass}}" id="case-cover" aria-labelledby="cs-cover-h">
-      <div class="cs-text">
-        <p class="cs-index cs-rv"><b>00</b><span>Selected work</span></p>
-        <h2 id="cs-cover-h" class="cs-line cs-rv">Impact as a design lead</h2>
-        <p class="cs-lead cs-rv">Leading teams from setting strategy and vision all the way to diving in hands-on, so they ship real product.</p>
-        <p class="cs-para cs-rv">I’m happiest in complex spaces, working side by side with engineers, PMs and researchers, and building partnerships on trust and honest conversation. I think visually and move fast. I sketch to make ideas concrete, stay hands-on with my teams, spar with AI, and prototype early so decisions don’t wait.</p>
-      </div>
-      <div class="cs-media cs-toc-wrap">
-        <ol class="cs-toc cs-rv" aria-label="In this section">
-          <sc-for list="{{psItems}}" as="p" hint-placeholder-count="5">
-            <li><a href="#projects" onClick="{{p.go}}"><b>{{p.n}}</b><span>{{p.title}}</span><em>{{p.meta}}</em></a></li>
-          </sc-for>
-        </ol>
-      </div>
-    </article>
-    <section class="{{psClass}}" id="projects" aria-labelledby="ps-h" aria-roledescription="carousel" style="--ps-n: 5">
+    <section class="{{psClass}}" id="projects" aria-labelledby="ps-h" aria-roledescription="carousel" style="--ps-n: 6">
       <h2 id="ps-h" class="ps-sr">Selected projects</h2>
       <div class="ps-stage" id="ps-stage" tabindex="0" aria-label="Selected projects. Scroll, or use the arrow keys, to move between projects." onKeyDown="{{psKey}}">
         <div class="{{psTextCls}}" aria-live="polite">
-          <p class="cs-index ps-count"><b>{{psNum}}</b><span>{{psLabel}}</span><span class="ps-sr"> of {{psTotal}}</span></p>
+          <p class="cs-index ps-count"><b>{{psNum}}</b><span>{{psLabel}}</span><span class="ps-sr">{{psTotal}}</span></p>
           <h3 class="{{psTitleCls}}" aria-label="{{psTitle}}"><sc-for list="{{psWords}}" as="w" hint-placeholder-count="6"><span class="w" style="{{w.style}}" aria-hidden="true"><span>{{w.w}}</span></span></sc-for></h3>
+          <sc-if value="{{psLead}}" hint-placeholder-val="{{ false }}"><p class="{{psLeadCls}}" style="--d: .35s; --dur: 1s">{{psLead}}</p></sc-if>
           <p class="{{psParaCls}}" style="--d: .45s; --dur: 1.15s">{{psPara}}</p>
           <div class="{{psImpactCls}}" style="--d: 1.05s; --dur: .8s">
             <p class="cs-label">Impact</p>
@@ -815,6 +812,13 @@ html{scroll-snap-type:y proximity}
               <sc-if value="{{p.type}}" hint-placeholder-val="{{ false }}"><div class="ps-type"><span>{{p.meta}}</span><b>{{p.title}}</b></div></sc-if>
             </figure>
           </sc-for>
+          <div class="{{psTocCls}}" aria-hidden="{{psTocHidden}}">
+            <ol class="cs-toc" aria-label="Projects in this section">
+              <sc-for list="{{psToc}}" as="t" hint-placeholder-count="5">
+                <li><a href="#projects" tabindex="{{t.tab}}" onClick="{{t.go}}"><b>{{t.n}}</b><span>{{t.title}}</span><em>{{t.meta}}</em></a></li>
+              </sc-for>
+            </ol>
+          </div>
           <div class="ps-box" id="ps-hit" aria-hidden="true"></div>
         </div>
       </div>
@@ -1095,6 +1099,11 @@ const PS_FEEL = {
 };
 // The projects, in order. `spread: true` opens the editorial spread on the page; otherwise the case study page.
 const PS_PROJECTS = [
+  // Slide 00: the cover for the whole section. The project list shows on the right.
+  { cover: true, title: 'Impact as a design lead', label: 'Selected work', headline: 'Impact as a design lead',
+    lead: 'Leading teams from setting strategy and vision all the way to diving in hands-on, so they ship real product.',
+    para: 'I’m happiest in complex spaces, working side by side with engineers, PMs and researchers, and building partnerships on trust and honest conversation. I think visually and move fast. I sketch to make ideas concrete, stay hands-on with my teams, spar with AI, and prototype early so decisions don’t wait.',
+    stats: [] },
   { title: 'Spaces beyond folders', meta: 'Miro · 2026', label: 'Miro · Design manager and lead · 2026',
     headline: 'Turned Spaces from static folders into connected project homes.',
     para: 'Leading a staff designer, researcher and content lead, I reframed a feature problem as a navigation and information architecture problem and got cross-functional buy-in. I balanced quick, measurable wins (16 A/B tests in one and a half quarters) with a long-term vision, and stayed hands-on, prototyping to make the strategy tangible.',
@@ -1376,7 +1385,7 @@ class Component extends DCLogic {
     gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, true); // see-through images (e.g. the competency sheets) stay see-through
     st.gl = gl; st.canvas = canvas; st.u = u; st.count = idx.length;
     canvas.addEventListener('webglcontextlost', (e) => { e.preventDefault(); st.gl = null; this.setState({ psGl: false }); });
-    st.tex = PS_PROJECTS.map((p) => this.psTexture(p));
+    st.tex = PS_PROJECTS.map((p) => (p.cover ? null : this.psTexture(p)));
     this.setState({ psGl: true });
   }
   psTexture(p) {
@@ -2281,27 +2290,35 @@ class Component extends DCLogic {
     return {
       psClass: 'ps' + (this.state.psGl ? ' is-gl' : ''),
       psItems: PS_PROJECTS.map((p, i) => ({
-        title: p.title, meta: p.meta, alt: p.alt, n: String(i + 1).padStart(2, '0'),
+        title: p.title, meta: p.meta, alt: p.alt, n: String(i).padStart(2, '0'),
         img: p.img || '', video: p.video || '', type: !!p.type,
         vStyle: p.bright ? 'filter: brightness(' + p.bright + ')' : '',
         figCls: 'ps-box ps-fig' + (p.plain ? ' ps-plain' : '') + (p.scale ? ' ps-big' : '') + (i === this.state.psIdx ? ' is-on' : ''),
         figHidden: i === this.state.psIdx ? 'false' : 'true',
         go: (e) => { if (e && e.preventDefault) e.preventDefault(); this.psGo(i); }
       })),
-      psNum: String(this.state.psIdx + 1).padStart(2, '0'),
-      psTotal: String(PS_PROJECTS.length).padStart(2, '0'),
+      psNum: String(this.state.psIdx).padStart(2, '0'),
+      psTotal: PS_PROJECTS[this.state.psIdx].cover ? '' : ' of ' + String(PS_PROJECTS.length - 1).padStart(2, '0'),
+      psLead: PS_PROJECTS[this.state.psIdx].lead || '',
+      psLeadCls: 'cs-lead ps-up ' + ((this.state.psIdx + this.state.psPlay) % 2 ? 'ps-a' : 'ps-b'),
+      psToc: PS_PROJECTS.map((p, i) => ({ p, i })).filter((x) => !x.p.cover).map(({ p, i }) => ({
+        n: String(i).padStart(2, '0'), title: p.title, meta: p.meta, tab: this.state.psIdx === 0 ? '0' : '-1',
+        go: (e) => { if (e && e.preventDefault) e.preventDefault(); this.psGo(i); }
+      })),
+      psTocCls: 'ps-toc' + (this.state.psIdx === 0 ? ' is-on' : ''),
+      psTocHidden: this.state.psIdx === 0 ? 'false' : 'true',
       psLabel: PS_PROJECTS[this.state.psIdx].label,
       psTitle: PS_PROJECTS[this.state.psIdx].headline,
       psWords: PS_PROJECTS[this.state.psIdx].headline.split(' ').map((w, i) => ({ w, style: '--i: ' + i })),
-      psTextCls: 'ps-text' + (this.state.psArmed && !this.state.psSeen ? ' ps-wait' : ''),
+      psTextCls: 'ps-text' + (PS_PROJECTS[this.state.psIdx].cover ? ' ps-on-cover' : '') + (this.state.psArmed && !this.state.psSeen ? ' ps-wait' : ''),
       psTitleCls: 'cs-line ps-title ' + ((this.state.psIdx + this.state.psPlay) % 2 ? 'ps-a' : 'ps-b'),
       psPara: PS_PROJECTS[this.state.psIdx].para,
       psParaCls: 'cs-para ps-up ' + ((this.state.psIdx + this.state.psPlay) % 2 ? 'ps-a' : 'ps-b'),
       psStats: PS_PROJECTS[this.state.psIdx].stats,
-      psImpactCls: 'cs-impact ps-up ' + ((this.state.psIdx + this.state.psPlay) % 2 ? 'ps-a' : 'ps-b'),
+      psImpactCls: 'cs-impact ps-up ' + ((this.state.psIdx + this.state.psPlay) % 2 ? 'ps-a' : 'ps-b') + (PS_PROJECTS[this.state.psIdx].stats.length ? '' : ' ps-none'),
       psKey: (e) => this.psKey(e),
       psPanel: (() => { const q = PS_PROJECTS[this.state.psGl ? this.state.psPanelIdx : this.state.psIdx]; return q && q.panel ? 'background-color:' + q.panel : ''; })(),
-      psDots: PS_PROJECTS.map((p, i) => ({ label: 'Project ' + (i + 1) + ' of ' + PS_PROJECTS.length + ': ' + p.title, cur: i === this.state.psIdx ? 'true' : 'false', go: () => this.psGo(i) })),
+      psDots: PS_PROJECTS.map((p, i) => ({ label: p.cover ? 'Introduction: ' + p.title : 'Project ' + i + ' of ' + (PS_PROJECTS.length - 1) + ': ' + p.title, cur: i === this.state.psIdx ? 'true' : 'false', go: () => this.psGo(i) })),
       theme: this.state.theme,
       pol0: this.polClass(0),
       pol1: this.polClass(1),
