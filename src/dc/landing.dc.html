@@ -163,9 +163,13 @@ html{scroll-snap-type:y proximity}
 .cs-index b{font-family:'Instrument Serif',serif;font-weight:400;font-size:13px;letter-spacing:.08em;color:var(--accent)}
 .cs-line{margin:0;font-family:'Instrument Serif',serif;font-weight:400;font-size:clamp(36px,3.5vw,54px);line-height:1.02;letter-spacing:-.01em;text-wrap:balance;color:var(--ink)}
 .cs-para{margin:0;max-width:46ch;font-size:17px;line-height:1.6;color:var(--muted);text-wrap:pretty}
-.cs-facts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px 28px;margin:0;padding-top:clamp(16px,2.6vh,24px);border-top:1px solid var(--line)}
-.cs-facts dt{margin:0 0 4px;font-size:13px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
-.cs-facts dd{margin:0;font-size:17px;line-height:1.4;color:var(--ink)}
+.cs-impact{padding-top:clamp(16px,2.6vh,24px);border-top:1px solid var(--line)}
+.cs-label{margin:0 0 12px;font-size:13px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.cs-stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px 28px;margin:0}
+.cs-stats div{display:flex;flex-direction:column;gap:6px}
+.cs-stats dd{order:-1}
+.cs-stats dd{margin:0;font-family:'Instrument Serif',serif;font-weight:400;font-size:clamp(36px,3.5vw,54px);line-height:1;letter-spacing:-.01em;color:var(--accent)}
+.cs-stats dt{font-size:17px;line-height:1.4;color:var(--ink)}
 .cs-close{margin:0;font-size:17px;line-height:1.6;color:var(--muted)}
 .cs-link{display:inline-flex;align-items:center;min-height:44px;color:var(--ink);font-weight:600;text-decoration:none;background:linear-gradient(currentColor,currentColor) 0 calc(100% - 9px)/0 1.5px no-repeat;transition:background-size .25s ease}
 .cs-link:hover{background-size:100% 1.5px}
@@ -183,11 +187,11 @@ html{scroll-snap-type:y proximity}
 .cs{display:flex;flex-direction:column;gap:24px;min-height:0;padding:32px 0 40px}
 .cs-text{display:contents}
 .cs-text>*{margin-left:var(--gut);margin-right:var(--gut)}
-.cs-index{order:1}.cs-line{order:2}.cs-media{order:3}.cs-para{order:4}.cs-facts{order:5}.cs-close{order:6}
+.cs-index{order:1}.cs-line{order:2}.cs-media{order:3}.cs-para{order:4}.cs-impact{order:5}.cs-close{order:6}
 .cs-media{padding:24px 0 24px var(--gut)}
 .cs-media img{width:135%}
 }
-@media (max-width: 480px){.cs-facts{grid-template-columns:1fr;gap:16px}}
+@media (max-width: 340px){.cs-stats{grid-template-columns:1fr}}
 @media (prefers-reduced-motion: reduce){html{scroll-snap-type:none}.cs-rv,.cs-media img,.cs-link{transition:none!important}.cs.cs-ready:not(.is-in) .cs-rv,.cs.cs-ready:not(.is-in) .cs-media img{opacity:1;transform:none}.cs-media:hover img{transform:none}}
 
 .snap{--sw:min(1040px,calc(100vw - 32px));--sh:min(680px,calc(100vh - 32px));--rest:56px;--side:calc((100vw - var(--sw)) / 2);--open:min(196px,calc(var(--side) - 32px));--shift:min(72px,calc(var(--side) - 32px));position:fixed;inset:0;z-index:100;display:flex;align-items:center;justify-content:center;padding:16px}
@@ -699,15 +703,16 @@ html{scroll-snap-type:y proximity}
   <section id="work" style="max-width: 1200px; margin: 0 auto; padding: 0 clamp(16px, 4vw, 40px) 96px">
     <article class="{{csClass}}" id="case-spaces" aria-labelledby="cs-spaces-h">
       <div class="cs-text">
-        <p class="cs-index cs-rv"><b>01</b><span>Miro · Spaces beyond folders · 2026</span></p>
-        <h2 id="cs-spaces-h" class="cs-line cs-rv">Turned Spaces from static folders into project homes, and grew usage by 55%.</h2>
-        <p class="cs-para cs-rv">Spaces were central to Miro’s shift from whiteboard to Innovation Workspace, yet they behaved like folders. As design lead, I worked on two horizons at once: fixing the fundamentals now and shaping where Spaces would go next.</p>
-        <dl class="cs-facts cs-rv">
-          <div><dt>Role</dt><dd>Design manager and lead</dd></div>
-          <div><dt>Team</dt><dd>Staff designer, researcher, content lead, product and engineering</dd></div>
-          <div><dt>Timeframe</dt><dd>16 A/B tests in 1½ quarters</dd></div>
-          <div><dt>Impact</dt><dd>Spaces usage from 11.5% to 17.8% of MAU</dd></div>
-        </dl>
+        <p class="cs-index cs-rv"><b>01</b><span>Miro · Design manager and&nbsp;lead&nbsp;·&nbsp;2026</span></p>
+        <h2 id="cs-spaces-h" class="cs-line cs-rv">Turned Spaces from static folders into connected project homes.</h2>
+        <p class="cs-para cs-rv">Spaces were central to Miro’s shift from whiteboard to Innovation Workspace, yet they behaved like folders. With a staff designer, researcher and content lead, plus product and engineering, we ran 16 A/B tests in one and a half quarters to fix the fundamentals, while shaping where Spaces would go next.</p>
+        <div class="cs-impact cs-rv">
+          <p class="cs-label">Impact</p>
+          <dl class="cs-stats">
+            <div><dt>Spaces usage, 11.5%&nbsp;→&nbsp;17.8%&nbsp;of&nbsp;MAU</dt><dd>+55%</dd></div>
+            <div><dt>A/B tests that won</dt><dd>13 of 16</dd></div>
+          </dl>
+        </div>
         <p class="cs-close cs-rv">Want the full story? <a class="cs-link" href="#contact">Let’s talk it through →</a></p>
       </div>
       <figure class="cs-media"><img src="/media/spaces-project-space.webp" width="2000" height="1162" alt="Onboarding 2.0 Project Space overview with a milestone tracker, progress metrics and an updates panel"></figure>
