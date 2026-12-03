@@ -192,6 +192,20 @@ html{scroll-snap-type:y proximity}
 .cs-media img{width:135%}
 }
 @media (max-width: 340px){.cs-stats{grid-template-columns:1fr}}
+.cs-lead{margin:0;max-width:40ch;font-size:17px;line-height:1.6;font-weight:500;color:var(--ink)}
+.cs-toc-wrap{align-items:center;padding-right:clamp(32px,4.5vw,80px)}
+.cs-toc{list-style:none;margin:0;padding:0;width:100%;max-width:560px;border-top:1px solid var(--line)}
+.cs-toc li{border-bottom:1px solid var(--line)}
+.cs-toc li>a,.cs-toc li{display:grid;grid-template-columns:40px minmax(0,1fr) auto;align-items:baseline;gap:16px}
+.cs-toc li>a{grid-column:1/-1;padding:0;color:inherit;text-decoration:none}
+.cs-toc li{padding:20px 0;font-size:17px;line-height:1.4;color:var(--ink)}
+.cs-toc li:has(>a){padding:0}.cs-toc li>a{padding:20px 0;transition:color .2s ease}
+.cs-toc li>a:hover span{text-decoration:underline;text-underline-offset:4px;text-decoration-thickness:1.5px}
+.cs-toc li>a:focus-visible{outline:2px solid var(--accent);outline-offset:4px;border-radius:2px}
+.cs-toc b{font-family:'Instrument Serif',serif;font-weight:400;font-size:13px;letter-spacing:.08em;color:var(--accent)}
+.cs-toc em{font-style:normal;font-size:13px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);text-align:right}
+.cs-cover .cs-line{font-size:clamp(44px,5.4vw,84px);line-height:1}
+@media (max-width: 860px){.cs-toc-wrap{order:7;padding:8px var(--gut) 0}.cs-text>.cs-lead{order:3;margin-left:var(--gut);margin-right:var(--gut)}.cs-toc li,.cs-toc li>a{grid-template-columns:32px minmax(0,1fr)}.cs-toc em{grid-column:2;text-align:left}}
 @media (prefers-reduced-motion: reduce){html{scroll-snap-type:none}.cs-rv,.cs-media img,.cs-link{transition:none!important}.cs.cs-ready:not(.is-in) .cs-rv,.cs.cs-ready:not(.is-in) .cs-media img{opacity:1;transform:none}.cs-media:hover img{transform:none}}
 
 .snap{--sw:min(1040px,calc(100vw - 32px));--sh:min(680px,calc(100vh - 32px));--rest:56px;--side:calc((100vw - var(--sw)) / 2);--open:min(196px,calc(var(--side) - 32px));--shift:min(72px,calc(var(--side) - 32px));position:fixed;inset:0;z-index:100;display:flex;align-items:center;justify-content:center;padding:16px}
@@ -701,11 +715,28 @@ html{scroll-snap-type:y proximity}
   </section>
 
   <section id="work" style="max-width: 1200px; margin: 0 auto; padding: 0 clamp(16px, 4vw, 40px) 96px">
+    <article class="{{coverClass}}" id="case-cover" aria-labelledby="cs-cover-h">
+      <div class="cs-text">
+        <p class="cs-index cs-rv"><b>00</b><span>Selected work</span></p>
+        <h2 id="cs-cover-h" class="cs-line cs-rv">Impact as a design lead</h2>
+        <p class="cs-lead cs-rv">Leading teams from setting strategy and vision all the way to diving in hands-on, so they ship real product.</p>
+        <p class="cs-para cs-rv">I’m happiest in complex spaces, working side by side with engineers, PMs and researchers, and building partnerships on trust and honest conversation. I think visually and move fast. I sketch to make ideas concrete, stay hands-on with my teams, spar with AI, and prototype early so decisions don’t wait.</p>
+      </div>
+      <div class="cs-media cs-toc-wrap">
+        <ol class="cs-toc cs-rv" aria-label="In this section">
+          <li><a href="#case-spaces"><b>01</b><span>Spaces beyond folders</span><em>Miro · 2026</em></a></li>
+          <li><b>02</b><span>AI Search: Miro’s front door</span><em>Miro · 2026</em></li>
+          <li><b>03</b><span>Sync &amp; async collaboration</span><em>Miro · 2025</em></li>
+          <li><b>04</b><span>Competency model framework</span><em>Verizon Connect · 2022</em></li>
+          <li><b>05</b><span>Asset tracking experience</span><em>Verizon Connect</em></li>
+        </ol>
+      </div>
+    </article>
     <article class="{{csClass}}" id="case-spaces" aria-labelledby="cs-spaces-h">
       <div class="cs-text">
         <p class="cs-index cs-rv"><b>01</b><span>Miro · Design manager and&nbsp;lead&nbsp;·&nbsp;2026</span></p>
         <h2 id="cs-spaces-h" class="cs-line cs-rv">Turned Spaces from static folders into connected project homes.</h2>
-        <p class="cs-para cs-rv">Spaces were central to Miro’s shift from whiteboard to Innovation Workspace, yet they behaved like folders. With a staff designer, researcher and content lead, plus product and engineering, we ran 16 A/B tests in one and a half quarters to fix the fundamentals, while shaping where Spaces would go next.</p>
+        <p class="cs-para cs-rv">Leading a staff designer, researcher and content lead, I reframed a feature problem as a navigation and information architecture problem and got cross-functional buy-in. I balanced quick, measurable wins (16 A/B tests in one and a half quarters) with a long-term vision, and stayed hands-on, prototyping to make the strategy tangible.</p>
         <div class="cs-impact cs-rv">
           <p class="cs-label">Impact</p>
           <dl class="cs-stats">
@@ -746,12 +777,6 @@ html{scroll-snap-type:y proximity}
       <sc-for list="{{featDots}}" as="fd" hint-placeholder-count="4">
         <button type="button" class="feat-dot" aria-label="{{fd.label}}" aria-current="{{fd.current}}" aria-controls="feat-track" onClick="{{fd.go}}"></button>
       </sc-for>
-    </div>
-    <div aria-labelledby="beyond-title" role="region" style="margin-top: clamp(40px, 7vw, 72px); display: grid; grid-template-columns: minmax(0, 1fr); gap: 32px 64px; padding: clamp(28px, 5vw, 40px) 0; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); width: 100%; max-width: 1183px; box-sizing: border-box">
-      <div style="display: flex; flex-direction: column; gap: 16px">
-        <p style="margin: 0; font-size: clamp(17px, 2vw, 22px); line-height: 1.65; color: var(--muted); max-width: 1108px; overflow-wrap: break-word">I lead design teams from big-picture vision all the way to shipped product. I’m happiest in complex spaces, working side by side with engineers, PMs and researchers, and building partnerships on trust and honest conversation. I think visually and move fast. I sketch to make ideas concrete, stay hands-on with my teams, spar with AI, and prototype early so decisions don’t wait.<br><br>Great work is a team sport. Years of playing hockey and crewing on racing boats taught me that the best teams are built on hard work, clear communication, trust and the agility to adapt when conditions change. I bring that same approach to every team I lead, and I actively shape the culture to help it thrive.</p>
-      </div>
-      
     </div>
     
     <div id="work-grid" style="display: grid; grid-template-columns: repeat(auto-fill, minmax(min(300px, 100%), 1fr)); gap: 24px">
@@ -993,14 +1018,17 @@ class Component extends DCLogic {
     this.state = { cvAvail: false, cvBusy: false, cvLabel: 'Download CV', theme: theme, scrolled: false, snap: -1, closing: false, slide: 0, switching: false, copied: '', section: '', loader: seen ? 'off' : 'on', showAllWork: false, frontPol: -1, polOrder: [0, 1, 2, 3], featAt: seen ? featAt : 0, snapFrom: 'grid' };
   }
   componentDidMount() {
-    // Case slides: reveal once when the first one comes into view. Re-queries the element each time, as the view re-renders.
+    // Case slides: each fades in once, when it has come well into view, i.e. after the intro has been scrolled past.
+    // Re-queries elements each time, as the view re-renders.
     if (!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches)) {
       this.csCheck = () => {
-        const el = document.getElementById('case-spaces');
-        if (el && el.getBoundingClientRect().top < window.innerHeight * 0.8) {
-          window.removeEventListener('scroll', this.csCheck); window.removeEventListener('resize', this.csCheck); this.csCheck = null;
-          this.setState({ csIn: true });
-        }
+        const seen = Object.assign({}, this.state.csIn || {}); let changed = false;
+        ['case-cover', 'case-spaces'].forEach((id) => {
+          const el = document.getElementById(id);
+          if (el && !seen[id] && el.getBoundingClientRect().top < window.innerHeight * 0.4) { seen[id] = true; changed = true; }
+        });
+        if (changed) this.setState({ csIn: seen });
+        if (seen['case-cover'] && seen['case-spaces']) { window.removeEventListener('scroll', this.csCheck); window.removeEventListener('resize', this.csCheck); this.csCheck = null; }
       };
       window.addEventListener('scroll', this.csCheck, { passive: true }); window.addEventListener('resize', this.csCheck);
       this.setState({ csReady: true }, () => this.csCheck && this.csCheck());
@@ -1899,7 +1927,8 @@ class Component extends DCLogic {
         stagger: '--stagger: ' + (i >= WORK_SHOWN ? ((i - WORK_SHOWN) * 0.06).toFixed(2) : 0) + 's',
         open: () => this.setState({ snap: i, slide: 0, closing: false, snapFrom: 'grid' })
       })),
-      csClass: 'cs' + (this.state.csReady ? ' cs-ready' : '') + (this.state.csIn ? ' is-in' : ''),
+      csClass: 'cs' + (this.state.csReady ? ' cs-ready' : '') + ((this.state.csIn || {})['case-spaces'] ? ' is-in' : ''),
+      coverClass: 'cs cs-cover' + (this.state.csReady ? ' cs-ready' : '') + ((this.state.csIn || {})['case-cover'] ? ' is-in' : ''),
       featured: feats.concat(feats, feats).map((i, j) => {
         const w = projects[i], k = j % feats.length, clone = j < feats.length || j >= feats.length * 2;
         return {
