@@ -1083,9 +1083,10 @@ const PS_FEEL = {
   screensPerProject: 1,   // how far you scroll to move one project, in screen heights (higher = slower)
   snapDelay: 140,         // milliseconds of stillness before it snaps to the nearest project (after dragging the scrollbar)
   snapDuration: 750,      // how long the glide to the next project takes, in milliseconds
-  intent: 18,             // how much scrolling (mouse wheel / trackpad) counts as "move to the next project" (higher = less sensitive)
-  swipeIntent: 36,        // how far a finger swipe must travel to move to the next project, in pixels
-  gestureGap: 180,        // a pause this long (ms) ends one gesture; the next scroll can then move again
+  intent: 60,             // how much scrolling (mouse wheel / trackpad) counts as "move to the next project" (higher = less sensitive)
+  swipeIntent: 60,        // how far a finger swipe must travel to move to the next project, in pixels
+  gestureGap: 400,        // a pause this long (ms) ends one gesture; the next scroll can then move again
+  cooldown: 500,          // after arriving at a project, ignore all scrolling for this long (ms)
   gap: 0.1                // space between images, as a share of the image width
 };
 // The projects, in order. `spread: true` opens the editorial spread on the page; otherwise the case study page.
@@ -1247,7 +1248,7 @@ class Component extends DCLogic {
       const st = this.ps; if (st.reduce || st.snapping) return;
       clearTimeout(st.snapT); st.snapT = setTimeout(() => { if (!st.touching) this.psSnap(); }, PS_FEEL.snapDelay);
     };
-    this.psOnTouchStart = (e) => { const st = this.ps; st.touching = true; st.ty = e.touches && e.touches[0] ? e.touches[0].clientY : 0; st.tArmed = true; };
+    this.psOnTouchStart = (e) => { const st = this.ps; st.touching = true; st.ty = e.touches && e.touches[0] ? e.touches[0].clientY : 0; st.tArmed = !st.snapping && performance.now() - (st.snapEnd || 0) > PS_FEEL.cooldown; };
     this.psOnTouchMove = (e) => {
       const st = this.ps; if (!e.touches || !e.touches[0]) return;
       const dy = st.ty - e.touches[0].clientY;
@@ -1256,11 +1257,11 @@ class Component extends DCLogic {
     this.psOnTouchEnd = () => { this.ps.touching = false; this.psOnScroll(); };
     this.psOnWheel = (e) => {
       const st = this.ps, now = performance.now();
-      if (now - (st.lastWheel || 0) > PS_FEEL.gestureGap && !st.snapping) { st.wArmed = true; st.acc = 0; }
+      if (now - (st.lastWheel || 0) > PS_FEEL.gestureGap && !st.snapping && now - (st.snapEnd || 0) > PS_FEEL.cooldown) { st.wArmed = true; st.acc = 0; }
       st.lastWheel = now;
       const dy = e.deltaMode === 1 ? e.deltaY * 16 : e.deltaY;
       if (Math.sign(dy) !== Math.sign(st.acc || 0)) st.acc = 0;
-      st.acc = (st.acc || 0) + dy;
+      if (Math.abs(dy) >= 3) st.acc = (st.acc || 0) + dy; // ignore the faint tail of trackpad coasting
       if (this.psIntent(Math.sign(dy), Math.abs(st.acc) >= PS_FEEL.intent, 'wheel')) e.preventDefault();
     };
     this.psOnResize = () => { this.psKick(); };
@@ -1446,7 +1447,7 @@ class Component extends DCLogic {
   psCancelSnap() {
     const st = this.ps; if (!st) return;
     if (st.snapAnim) cancelAnimationFrame(st.snapAnim); st.snapAnim = 0;
-    if (st.snapping) { st.snapping = false; document.documentElement.style.scrollSnapType = ''; }
+    if (st.snapping) { st.snapping = false; st.snapEnd = performance.now(); document.documentElement.style.scrollSnapType = ''; }
   }
   psGo(i) { const n = PS_PROJECTS.length; i = Math.max(0, Math.min(n - 1, i)); this.psScrollTo(this.psYFor(i)); }
   psKey(e) {
