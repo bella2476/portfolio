@@ -204,6 +204,7 @@ html{scroll-snap-type:y proximity}
 .ps-box{position:absolute;inset:var(--pad);pointer-events:none}
 .ps-fig{margin:0;display:flex;align-items:center;justify-content:center;opacity:0;transition:opacity .5s ease}
 .ps-fig.is-on{opacity:1}
+.ps-plain img{box-shadow:none!important;border-radius:0!important}
 .ps-fig img,.ps-fig video{display:block;max-width:100%;max-height:100%;width:auto;height:auto;border-radius:10px;box-shadow:0 30px 60px -30px var(--glass-shadow)}
 .ps.is-gl .ps-fig{visibility:hidden}
 .ps-type{display:flex;flex-direction:column;justify-content:flex-end;gap:12px;width:min(100%,100cqh * 1.6 - 2 * var(--pad) * 1.6);aspect-ratio:1.6;box-sizing:border-box;padding:7%;border-radius:10px;background:#14172B;color:#F2F0EA}
@@ -1109,7 +1110,7 @@ const PS_PROJECTS = [
     headline: 'Revised the Experience team’s growth and development framework.',
     para: 'On my own initiative, I spotted a gap in how we supported career growth, which left staff and managers with misaligned expectations. With support from the wider leadership team, I built a competency model mapped to skill levels rather than roles, so it could evolve while the new career ladder was finalised.',
     stats: [{ v: '+25%', l: 'eNPS, 6.72 → 8.4' }, { v: '#1', l: 'most visited page on our team intranet' }],
-    img: '/media/competency-cover.webp', alt: 'From novice to expert: the Designer, Content and Researcher skill sheets, with eNPS rising from 6.72 to 8.4', pos: [0, 0.5] },
+    img: '/media/competency-cover.webp', alt: 'The Designer, Content and Researcher skill sheets, each mapping competencies to five levels from novice to expert', pos: [0, 0.5], plain: true },
   { title: 'Asset tracking experience', meta: 'Verizon Connect · 2021', label: 'Verizon Connect · Experience design manager · 2021',
     headline: 'Led a team to introduce a new asset tracking experience.',
     para: 'Accountable for the vision and experience across our core product streams and Mobile App, I led the team in answering one question for fleet customers: “where’s my stuff?”, with early engagement from sales, customer success, hardware and marketing.',
@@ -1341,7 +1342,7 @@ class Component extends DCLogic {
     const fs = 'precision mediump float;varying vec2 vUv;uniform sampler2D uTex;uniform vec2 uScale;uniform vec2 uOff;uniform vec2 uSize;' +
       'uniform float uRad;uniform float uLoaded;uniform vec3 uFill;uniform float uBright;' +
       'void main(){vec2 q=abs(vUv*uSize-uSize*0.5)-(uSize*0.5-uRad);float d=length(max(q,0.0))+min(max(q.x,q.y),0.0)-uRad;' +
-      'float a=clamp(0.5-d,0.0,1.0);vec3 c=uFill;if(uLoaded>0.5){c=min(texture2D(uTex,uOff+vUv*uScale).rgb*uBright,1.0);}gl_FragColor=vec4(c*a,a);}';
+      'float a=clamp(0.5-d,0.0,1.0);vec4 c=vec4(uFill,1.0);if(uLoaded>0.5){vec4 t=texture2D(uTex,uOff+vUv*uScale);c=vec4(min(t.rgb*uBright,vec3(t.a)),t.a);}gl_FragColor=c*a;}';
     const sh = (type, src) => { const o = gl.createShader(type); gl.shaderSource(o, src); gl.compileShader(o); return o; };
     const prog = gl.createProgram(); gl.attachShader(prog, sh(gl.VERTEX_SHADER, vs)); gl.attachShader(prog, sh(gl.FRAGMENT_SHADER, fs)); gl.linkProgram(prog);
     if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) return;
@@ -1355,6 +1356,7 @@ class Component extends DCLogic {
     const loc = gl.getAttribLocation(prog, 'aUv'); gl.enableVertexAttribArray(loc); gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
     const u = {}; ['uRect', 'uRes', 'uBend', 'uTex', 'uScale', 'uOff', 'uSize', 'uRad', 'uLoaded', 'uFill', 'uBright'].forEach((k) => { u[k] = gl.getUniformLocation(prog, k); });
     gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
+    gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, true); // see-through images (e.g. the competency sheets) stay see-through
     st.gl = gl; st.canvas = canvas; st.u = u; st.count = idx.length;
     canvas.addEventListener('webglcontextlost', (e) => { e.preventDefault(); st.gl = null; this.setState({ psGl: false }); });
     st.tex = PS_PROJECTS.map((p) => this.psTexture(p));
@@ -2265,7 +2267,7 @@ class Component extends DCLogic {
         title: p.title, meta: p.meta, alt: p.alt, n: String(i + 1).padStart(2, '0'),
         img: p.img || '', video: p.video || '', type: !!p.type,
         vStyle: p.bright ? 'filter: brightness(' + p.bright + ')' : '',
-        figCls: 'ps-box ps-fig' + (i === this.state.psIdx ? ' is-on' : ''),
+        figCls: 'ps-box ps-fig' + (p.plain ? ' ps-plain' : '') + (i === this.state.psIdx ? ' is-on' : ''),
         figHidden: i === this.state.psIdx ? 'false' : 'true',
         go: (e) => { if (e && e.preventDefault) e.preventDefault(); this.psGo(i); }
       })),
