@@ -199,7 +199,7 @@ html{scroll-snap-type:y proximity}
 .ps-stage{--gut:clamp(16px,4vw,40px);position:sticky;top:57px;height:calc(100svh - 57px);overflow:hidden;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);outline:none;border-bottom:1px solid var(--line)}
 .ps-stage:focus-visible{outline:2px solid var(--accent);outline-offset:-6px}
 .ps-text{display:flex;flex-direction:column;justify-content:center;gap:clamp(14px,2.4vh,26px);min-height:0;padding:clamp(28px,5vh,56px) clamp(32px,4.5vw,80px) clamp(28px,5vh,56px) max(var(--gut),calc((100vw - 1200px) / 2))}
-.ps-visual{position:relative;overflow:hidden;background:var(--surface);transition:background-color .6s ease;container-type:size;--pad:clamp(32px,4vw,64px)}
+.ps-visual{position:relative;overflow:hidden;background:var(--surface);transition:background-color .35s ease;container-type:size;--pad:clamp(32px,4vw,64px)}
 .ps-gl{position:absolute;inset:0;width:100%;height:100%;display:block;pointer-events:none}
 .ps-box{position:absolute;inset:var(--pad);pointer-events:none}
 .ps-fig{margin:0;display:flex;align-items:center;justify-content:center;opacity:0;transition:opacity .5s ease}
@@ -1085,6 +1085,9 @@ const PS_FEEL = {
   intent: 60,             // how much scrolling (mouse wheel / trackpad) counts as "move to the next project" (higher = less sensitive)
   swipeIntent: 60,        // how far a finger swipe must travel to move to the next project, in pixels
   gestureGap: 400,        // a pause this long (ms) ends one gesture; the next scroll can then move again
+  panelFirst: 380,        // asset tracking slide: how long (ms) the black panel shows before the asset fades in
+  assetFadeIn: 0.45,      // seconds for that asset to fade in
+  assetFadeOut: 0.2,      // seconds for it to fade out before the panel turns back to grey
   cooldown: 500,          // after arriving at a project, ignore all scrolling for this long (ms)
   freshPush: 12,          // how much stronger a new swipe must be than the fading one to count as a new gesture (higher = needs a firmer push)
   gap: 0.1                // space between images, as a share of the image width
@@ -1132,7 +1135,7 @@ class Component extends DCLogic {
     let seen = false, featAt = 0;
     try { seen = window.sessionStorage.getItem('a2-intro-seen') === '1'; featAt = Number(window.sessionStorage.getItem('a2-feat-at')) || 0; } catch (e) {}
     this.returning = seen;
-    this.state = { psIdx: 0, psPlay: 0, psSeen: false, psArmed: false, psGl: false, cvAvail: false, cvBusy: false, cvLabel: 'Download CV', theme: theme, scrolled: false, snap: -1, closing: false, slide: 0, switching: false, copied: '', section: '', loader: seen ? 'off' : 'on', showAllWork: false, frontPol: -1, polOrder: [0, 1, 2, 3], featAt: seen ? featAt : 0, snapFrom: 'grid' };
+    this.state = { psIdx: 0, psPanelIdx: -1, psPlay: 0, psSeen: false, psArmed: false, psGl: false, cvAvail: false, cvBusy: false, cvLabel: 'Download CV', theme: theme, scrolled: false, snap: -1, closing: false, slide: 0, switching: false, copied: '', section: '', loader: seen ? 'off' : 'on', showAllWork: false, frontPol: -1, polOrder: [0, 1, 2, 3], featAt: seen ? featAt : 0, snapFrom: 'grid' };
   }
   componentDidMount() {
     this.psInit();
@@ -1310,9 +1313,22 @@ class Component extends DCLogic {
     const arrived = r.top < vh * 0.5 && r.bottom > vh * 0.5;
     if (arrived && !st.arrived) { st.arrived = true; this.psCountStop(); this.setState({ psSeen: true, psPlay: this.state.psPlay + 1 }, () => this.psCountUp()); }
     else if (!arrived && st.arrived) st.arrived = false;
+    // Slides with their own panel colour (asset tracking): the panel changes colour first, then the asset fades in;
+    // when leaving, the asset fades out first, then the panel changes back.
+    const dest = Math.round(Math.max(0, Math.min(n - 1, st.target + (st.snapping && st.destY !== undefined ? (st.destY - window.scrollY) / this.psStep() : 0))));
+    let fading = false; st.fade = st.fade || {};
+    PS_PROJECTS.forEach((p, i) => {
+      if (!p.panel) return;
+      const want = dest === i, f = st.fade[i] || 0;
+      if (want && this.state.psPanelIdx !== i) { st.panelAt = now; this.setState({ psPanelIdx: i }); }
+      if (!want && this.state.psPanelIdx === i && f < 0.02) this.setState({ psPanelIdx: -1 });
+      const goal = want && this.state.psPanelIdx === i && now - (st.panelAt || 0) > PS_FEEL.panelFirst ? 1 : 0;
+      const nf = goal === f ? f : goal > f ? Math.min(1, f + dt / PS_FEEL.assetFadeIn) : Math.max(0, f - dt / PS_FEEL.assetFadeOut);
+      st.fade[i] = nf; if (nf !== goal || (want && this.state.psPanelIdx !== i) || (!want && this.state.psPanelIdx === i)) fading = true;
+    });
     this.psMedia(onScreen, idx);
     if (st.gl && onScreen) this.psDraw();
-    const moving = Math.abs(st.target - st.pos) > 0.0004 || Math.abs(st.vel) > 0.0002;
+    const moving = fading || Math.abs(st.target - st.pos) > 0.0004 || Math.abs(st.vel) > 0.0002;
     if (onScreen && (moving || st.videoOn)) this.psRaf = requestAnimationFrame(this.psFrameB);
   }
   // Plays the asset tracking video only while it is on screen (in the slider or the fallback).
@@ -1340,9 +1356,9 @@ class Component extends DCLogic {
       'void main(){vec2 p=uRect.xy+aUv*uRect.zw;float nx=(p.x-uRes.x*0.5)/(uRes.x*0.5);p.y+=uBend*uRes.y*0.11*nx*nx;' +
       'vUv=aUv;gl_Position=vec4(p.x/uRes.x*2.0-1.0,1.0-p.y/uRes.y*2.0,0.0,1.0);}';
     const fs = 'precision mediump float;varying vec2 vUv;uniform sampler2D uTex;uniform vec2 uScale;uniform vec2 uOff;uniform vec2 uSize;' +
-      'uniform float uRad;uniform float uLoaded;uniform vec3 uFill;uniform float uBright;' +
+      'uniform float uRad;uniform float uLoaded;uniform vec3 uFill;uniform float uBright;uniform float uAlpha;' +
       'void main(){vec2 q=abs(vUv*uSize-uSize*0.5)-(uSize*0.5-uRad);float d=length(max(q,0.0))+min(max(q.x,q.y),0.0)-uRad;' +
-      'float a=clamp(0.5-d,0.0,1.0);vec4 c=vec4(uFill,1.0);if(uLoaded>0.5){vec4 t=texture2D(uTex,uOff+vUv*uScale);c=vec4(min(t.rgb*uBright,vec3(t.a)),t.a);}gl_FragColor=c*a;}';
+      'float a=clamp(0.5-d,0.0,1.0);vec4 c=vec4(uFill,1.0);if(uLoaded>0.5){vec4 t=texture2D(uTex,uOff+vUv*uScale);c=vec4(min(t.rgb*uBright,vec3(t.a)),t.a);}gl_FragColor=c*a*uAlpha;}';
     const sh = (type, src) => { const o = gl.createShader(type); gl.shaderSource(o, src); gl.compileShader(o); return o; };
     const prog = gl.createProgram(); gl.attachShader(prog, sh(gl.VERTEX_SHADER, vs)); gl.attachShader(prog, sh(gl.FRAGMENT_SHADER, fs)); gl.linkProgram(prog);
     if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) return;
@@ -1354,7 +1370,7 @@ class Component extends DCLogic {
     const vb = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, vb); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(verts), gl.STATIC_DRAW);
     const ib = gl.createBuffer(); gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, ib); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, new Uint16Array(idx), gl.STATIC_DRAW);
     const loc = gl.getAttribLocation(prog, 'aUv'); gl.enableVertexAttribArray(loc); gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
-    const u = {}; ['uRect', 'uRes', 'uBend', 'uTex', 'uScale', 'uOff', 'uSize', 'uRad', 'uLoaded', 'uFill', 'uBright'].forEach((k) => { u[k] = gl.getUniformLocation(prog, k); });
+    const u = {}; ['uRect', 'uRes', 'uBend', 'uTex', 'uScale', 'uOff', 'uSize', 'uRad', 'uLoaded', 'uFill', 'uBright', 'uAlpha'].forEach((k) => { u[k] = gl.getUniformLocation(prog, k); });
     gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
     gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, true); // see-through images (e.g. the competency sheets) stay see-through
     st.gl = gl; st.canvas = canvas; st.u = u; st.count = idx.length;
@@ -1411,7 +1427,7 @@ class Component extends DCLogic {
       const sx = 1, sy = 1, pos = [0, 0];
       gl.uniform4f(u.uRect, x, y, w, h); gl.uniform2f(u.uSize, w, h);
       gl.uniform2f(u.uScale, sx, sy); gl.uniform2f(u.uOff, (1 - sx) * pos[0], (1 - sy) * pos[1]);
-      gl.uniform1f(u.uLoaded, t.ready ? 1 : 0); gl.uniform1f(u.uBright, p.bright || 1);
+      gl.uniform1f(u.uLoaded, t.ready ? 1 : 0); gl.uniform1f(u.uBright, p.bright || 1); gl.uniform1f(u.uAlpha, p.panel ? (st.fade[i] || 0) : 1);
       gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, t.tex); gl.uniform1i(u.uTex, 0);
       gl.drawElements(gl.TRIANGLES, st.count, gl.UNSIGNED_SHORT, 0);
     });
@@ -1477,7 +1493,7 @@ class Component extends DCLogic {
     if (!st || st.reduce) { window.scrollTo(0, y); return; }
     const html = document.documentElement, y0 = window.scrollY, d = y - y0, t0 = performance.now(), dur = PS_FEEL.snapDuration;
     if (Math.abs(d) < 1) return;
-    st.snapping = true; html.style.scrollSnapType = 'none';
+    st.snapping = true; st.destY = y; html.style.scrollSnapType = 'none';
     const tick = (now) => {
       if (!st.snapping) return;
       const k = Math.min(1, (now - t0) / dur), e = 1 - Math.pow(1 - k, 3);
@@ -2283,7 +2299,7 @@ class Component extends DCLogic {
       psStats: PS_PROJECTS[this.state.psIdx].stats,
       psImpactCls: 'cs-impact ps-up ' + ((this.state.psIdx + this.state.psPlay) % 2 ? 'ps-a' : 'ps-b'),
       psKey: (e) => this.psKey(e),
-      psPanel: PS_PROJECTS[this.state.psIdx].panel ? 'background-color:' + PS_PROJECTS[this.state.psIdx].panel : '',
+      psPanel: (() => { const q = PS_PROJECTS[this.state.psGl ? this.state.psPanelIdx : this.state.psIdx]; return q && q.panel ? 'background-color:' + q.panel : ''; })(),
       psDots: PS_PROJECTS.map((p, i) => ({ label: 'Project ' + (i + 1) + ' of ' + PS_PROJECTS.length + ': ' + p.title, cur: i === this.state.psIdx ? 'true' : 'false', go: () => this.psGo(i) })),
       theme: this.state.theme,
       pol0: this.polClass(0),
