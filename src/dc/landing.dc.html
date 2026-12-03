@@ -1126,6 +1126,7 @@ const PS_FEEL = {
   snapDuration: 750,      // how long the glide to the next project takes, in milliseconds
   sectionIntent: 1,       // up/down between the intro, the slider and the next section: how much scrolling starts the glide (lower = more sensitive)
   sectionSwipe: 6,        // the same for a finger swipe, in pixels
+  revealAt: 0.3,          // the chapter text starts once the slide's top edge is this far down the screen (0.3 = about 70% of the black is up)
   sectionDuration: 950,   // how long that page glide takes, in milliseconds (moves off at once, then settles gently)
   intent: 60,             // how much scrolling (mouse wheel / trackpad) counts as "move to the next project" (higher = less sensitive)
   swipeIntent: 60,        // how far a finger swipe must travel to move to the next project, in pixels
@@ -1371,8 +1372,8 @@ class Component extends DCLogic {
     const idx = Math.round(st.pos);
     if (idx !== this.state.psIdx) { this.psCountStop(); this.setState({ psIdx: idx }, () => this.psCountUp()); }
     // Arriving at the slider (its middle crosses the middle of the screen): play the text in.
-    // Play the text in as soon as the slider starts coming into view (the black of the chapter slide rising up).
-    const arrived = r.top < vh * 0.85 && r.bottom > vh * 0.15;
+    // Play the text in once most of the slide has risen into view (about three-quarters of the black).
+    const arrived = r.top < vh * PS_FEEL.revealAt && r.bottom > vh * (1 - PS_FEEL.revealAt);
     if (arrived && !st.arrived) { st.arrived = true; this.psCountStop(); this.setState({ psSeen: true, psPlay: this.state.psPlay + 1 }, () => this.psCountUp()); }
     else if (!arrived && st.arrived) st.arrived = false;
     // Slides with their own panel colour (asset tracking): the panel changes colour first, then the asset fades in;
