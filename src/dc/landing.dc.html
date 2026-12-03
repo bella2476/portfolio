@@ -230,7 +230,6 @@ html{scroll-snap-type:y proximity}
 .ps-dash:focus-visible{outline:2px solid var(--accent);outline-offset:-6px;border-radius:4px}
 /* Shorter laptop screens: tighten so a spread always fits. */
 @media (max-height: 800px) and (min-width: 861px){.ps .cs-line{font-size:clamp(30px,3vw,44px)}.ps .cs-para{font-size:16px;line-height:1.55}.ps .cs-stats dd{font-size:clamp(30px,3vw,44px)}}
-@media (max-height: 700px) and (min-width: 861px){.ps .cs-close{display:none}}
 @media (max-width: 860px){
 .ps-stage{display:flex;flex-direction:column}
 .ps-visual{order:-1;flex:0 0 32%;--pad:var(--gut)}
@@ -242,7 +241,6 @@ html{scroll-snap-type:y proximity}
 .ps .cs-para{font-size:15px;line-height:1.5}
 .ps .cs-stats dd{font-size:clamp(28px,8vw,36px)}
 .ps .cs-stats dt{font-size:15px}
-.ps .cs-close{display:none}
 }
 @media (max-width: 860px) and (max-height: 760px){.ps .cs-para{display:none}}
 @media (prefers-reduced-motion: reduce){
@@ -803,7 +801,6 @@ html{scroll-snap-type:y proximity}
               <sc-for list="{{psStats}}" as="st" hint-placeholder-count="2"><div><dt>{{st.l}}</dt><dd>{{st.v}}</dd></div></sc-for>
             </dl>
           </div>
-          <p class="cs-close">Want the full story? <a class="cs-link" href="#contact">Let’s talk it through →</a></p>
         </div>
         <div class="ps-dashes" role="group" aria-label="Projects">
           <sc-for list="{{psDots}}" as="d" hint-placeholder-count="5"><button type="button" class="ps-dash" aria-label="{{d.label}}" aria-current="{{d.cur}}" onClick="{{d.go}}"><span></span></button></sc-for>
@@ -1417,25 +1414,23 @@ class Component extends DCLogic {
       gl.drawElements(gl.TRIANGLES, st.count, gl.UNSIGNED_SHORT, 0);
     });
   }
-  // Impact numbers count up quickly, then land on the real figure. Years (e.g. 2024) are left alone.
+  // Impact numbers ending in % or k count up quickly, then land on the real figure. Others (13 of 16, #1) just appear.
   psCountUp() {
     if (!this.ps || this.ps.reduce) return;
-    const nodes = [...document.querySelectorAll('#projects .cs-stats dd')].map((el) => el.firstChild).filter((n) => n && n.nodeType === 3);
-    if (!nodes.length) return;
-    const finals = nodes.map((n) => n.nodeValue), re = /\d+(?:\.\d+)?/g;
-    const at = (str, k) => str.replace(re, (m) => {
-      const v = parseFloat(m), dec = (m.split('.')[1] || '').length;
-      if (!dec && v >= 1900 && v <= 2100) return m;
-      return (v * k).toFixed(dec);
-    });
-    this.psCounting = { nodes, finals };
-    nodes.forEach((n, i) => { n.nodeValue = at(finals[i], 0); });
+    // Text nodes are looked up fresh each frame, as the page may re-render them while counting.
+    const getNodes = () => [...document.querySelectorAll('#projects .cs-stats dd')].map((el) => el.firstChild).filter((n) => n && n.nodeType === 3);
+    const re = /\d+(?:\.\d+)?(?=[%k])/g; // only figures ending in % or k
+    const at = (str, k) => str.replace(re, (m) => (parseFloat(m) * k).toFixed((m.split('.')[1] || '').length));
+    const finals = PS_PROJECTS[this.state.psIdx].stats.map((x) => x.v);
+    const set = (k) => getNodes().forEach((n, i) => { if (finals[i] !== undefined) n.nodeValue = k >= 1 ? finals[i] : at(finals[i], k); });
+    this.psCounting = { set };
+    set(0);
     const DELAY = 1050, DUR = 750; // starts as the Impact block fades in
     this.psCountT = setTimeout(() => {
       const t0 = performance.now();
       const tick = (now) => {
-        const k = Math.min(1, (now - t0) / DUR), e = 1 - Math.pow(1 - k, 4);
-        nodes.forEach((n, i) => { n.nodeValue = k < 1 ? at(finals[i], e) : finals[i]; });
+        const k = Math.min(1, (now - t0) / DUR);
+        set(k < 1 ? 1 - Math.pow(1 - k, 4) : 1);
         if (k < 1) this.psCountRaf = requestAnimationFrame(tick); else this.psCounting = null;
       };
       this.psCountRaf = requestAnimationFrame(tick);
@@ -1444,8 +1439,9 @@ class Component extends DCLogic {
   psCountStop() {
     clearTimeout(this.psCountT); cancelAnimationFrame(this.psCountRaf);
     const c = this.psCounting; this.psCounting = null;
-    if (c) c.nodes.forEach((n, i) => { n.nodeValue = c.finals[i]; });
+    if (c) c.set(1);
   }
+
   // Scroll intent: one deliberate scroll or swipe moves exactly one project, then the rest of that gesture is ignored.
   // Returns true when the slider handles the input (the page should not scroll).
   psIntent(dir, enough, kind) {
