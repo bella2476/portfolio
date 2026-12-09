@@ -1508,6 +1508,7 @@ const PS_PROJECTS = [
 ];
 // Chapters: each chapter slide starts a group of slides. Sideways moves stay inside a chapter; up/down moves between chapters.
 const PS_CHAPTERS = PS_PROJECTS.map((p, i) => (p.cover ? i : -1)).filter((i) => i >= 0);
+const SECTION_IDS = ['work', 'journey', 'tinkering', 'contact']; // the sections a link can point to (/#work …)
 const SEC_SNAP = 136; // where a section title rests under the floating nav (matches the titles' scroll-margin)
 const psDeckStart = (i) => PS_CHAPTERS.filter((c) => c <= i).pop() || 0;
 const psDeckEnd = (i) => { const nx = PS_CHAPTERS.find((c) => c > i); return (nx === undefined ? PS_PROJECTS.length : nx) - 1; };
@@ -1526,7 +1527,7 @@ class Component extends DCLogic {
     let seen = false, featAt = 0;
     try { seen = window.sessionStorage.getItem('a2-intro-seen') === '1'; featAt = Number(window.sessionStorage.getItem('a2-feat-at')) || 0; } catch (e) {}
     this.returning = seen;
-    this.state = { jrAuto: true, handArmed: false, jrIn: false, tkIn: false, ctIn: false, tkSecIn: false, jrSecIn: false, onDark: false, psIdx: 0, psEnter: -1, psTop: -1, psRise: -1, psPanelIdx: -1, psPlay: 0, psSeen: false, psArmed: false, psGl: false, cvAvail: false, cvBusy: false, cvLabel: 'Download CV', theme: theme, scrolled: false, snap: -1, closing: false, slide: 0, switching: false, copied: '', section: '', loader: seen ? 'off' : 'on', showAllWork: false, frontPol: -1, polOrder: [0, 1, 2, 3], featAt: seen ? featAt : 0, snapFrom: 'grid', jrView: 'list', jrIdx: 0, jrTlSeen: false, jrLeaving: false };
+    this.state = { jrAuto: true, handArmed: false, jrIn: false, tkIn: false, ctIn: false, tkSecIn: false, jrSecIn: false, onDark: false, psIdx: 0, psEnter: -1, psTop: -1, psRise: -1, psPanelIdx: -1, psPlay: 0, psSeen: false, psArmed: false, psGl: false, cvAvail: false, cvBusy: false, cvLabel: 'Download CV', theme: theme, scrolled: false, snap: -1, closing: false, slide: 0, switching: false, copied: '', section: '', loader: 'off', showAllWork: false, frontPol: -1, polOrder: [0, 1, 2, 3], featAt: seen ? featAt : 0, snapFrom: 'grid', jrView: 'list', jrIdx: 0, jrTlSeen: false, jrLeaving: false };
   }
   componentDidMount() {
     this.lazyVids();
@@ -1571,7 +1572,16 @@ class Component extends DCLogic {
     window.addEventListener('resize', this.onFeatResize);
     requestAnimationFrame(() => this.featInit());
     this.setupGrid();
-    if (this.returning) this.restoreReturn(); else this.startLoader();
+    // Where the page opens: a reload always starts at the intro (and drops any #section from the address); a shared link
+    // to a section (/#work, /#journey, /#tinkering, /#contact) goes straight there; back from a case study returns to
+    // where the reader was. There is no typed loading screen: the page opens straight onto the intro.
+    { const navE = window.performance && performance.getEntriesByType ? performance.getEntriesByType('navigation')[0] : null, kind = navE ? navE.type : 'navigate';
+      const hashId = (window.location.hash || '').slice(1);
+      if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
+      this.markIntroSeen();
+      if (kind === 'reload') { if (window.location.hash) history.replaceState(null, '', window.location.pathname + window.location.search); window.scrollTo(0, 0); }
+      else if (kind === 'navigate' && SECTION_IDS.includes(hashId)) { window.scrollTo(0, 0); setTimeout(() => this.goTo(null, hashId), 120); }
+      else if (this.returning) this.restoreReturn(); }
     // Remember where the reader is, for when they come back from a case study.
     this.onPageHide = () => {
       try { window.sessionStorage.setItem('a2-scroll', String(Math.round(window.scrollY))); window.sessionStorage.setItem('a2-feat-at', String(this.state.featAt || 0)); } catch (e) {}
@@ -1596,7 +1606,7 @@ class Component extends DCLogic {
       if (scrolled !== this.state.scrolled || onDark !== this.state.onDark) this.setState({ scrolled: scrolled, onDark: onDark });
       // Highlight the tab for the section whose title has passed under the header
       // (skipped while a tab click is still scrolling, so the clicked tab stays lit).
-      if (Date.now() < (this.navLockUntil || 0)) return;
+      if (Date.now() < (this.navLockUntil || 0)) { clearTimeout(this.secTrackT); this.secTrackT = setTimeout(() => this.onScroll(), this.navLockUntil - Date.now() + 40); return; } // check again once the glide or jump is over
       let current = '';
       ['work', 'journey', 'tinkering', 'contact'].forEach((id) => {
         const h = document.querySelector('#' + id + ' h2') || document.getElementById(id);
@@ -1604,7 +1614,7 @@ class Component extends DCLogic {
       });
       const atBottom = t.scrollHeight && t.scrollTop + t.clientHeight >= t.scrollHeight - 4;
       if (atBottom) current = 'contact';
-      if (current !== this.state.section) this.setState({ section: current });
+      if (current !== this.state.section) { this.setState({ section: current }); this.syncHash(current); }
     };
     document.addEventListener('scroll', this.onScroll, true);
     this.blotSetup();
@@ -2896,7 +2906,7 @@ class Component extends DCLogic {
     if (this.tkFit) window.removeEventListener('resize', this.tkFit);
     if (this.tkFitScroll) window.removeEventListener('scroll', this.tkFitScroll);
     if (this.jrIntroStop) this.jrIntroStop();
-    clearTimeout(this.secSnapT);
+    clearTimeout(this.secSnapT); clearTimeout(this.secTrackT); clearTimeout(this.goSettleT);
     if (this.jrTlCheck) { window.removeEventListener('scroll', this.jrTlCheck); window.removeEventListener('resize', this.jrTlCheck); window.removeEventListener('wheel', this.jrTlWheel); window.removeEventListener('touchstart', this.jrTlTouchStart); window.removeEventListener('touchmove', this.jrTlTouchMove); document.removeEventListener('keydown', this.jrTlKey); }
     if (this.ctEraseScroll) window.removeEventListener('scroll', this.ctEraseScroll);
     if (this.ctKey) window.removeEventListener('keydown', this.ctKey);
@@ -2938,7 +2948,7 @@ class Component extends DCLogic {
   // itself; on a plain link back to / (e.g. the close button after moving between case studies) we restore it.
   restoreReturn() {
     const nav = window.performance && performance.getEntriesByType ? performance.getEntriesByType('navigation')[0] : null;
-    if (nav && nav.type !== 'navigate') return;
+    if (nav && nav.type === 'reload') return;
     let y = 0;
     try { y = Number(window.sessionStorage.getItem('a2-scroll')) || 0; } catch (e) {}
     if (y > 0) requestAnimationFrame(() => window.scrollTo(0, y));
@@ -3123,6 +3133,7 @@ class Component extends DCLogic {
     const target = id === 'top' ? document.getElementById('top') : id === 'contact' ? document.getElementById('contact') : (document.querySelector('#' + id + ' h2') || document.getElementById(id));
     const still = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     this.navLockUntil = Date.now() + 1600; // long smooth jumps pass Journey and Tinkering without landing on them
+    clearTimeout(this.goSettleT); this.goSettleT = setTimeout(() => this.secSnap(), 1700); // then settle exactly on the title, in case images loading on the way moved it
     if (id === 'contact') { this.ctErased = true; this.ctSkipUntil = Date.now() + 2500; }
     if (id === 'work' && this.ps && document.getElementById('projects')) {
       // Work always opens on the cover slide ("Impact as a design lead"), wherever the slider was left.
@@ -3138,7 +3149,12 @@ class Component extends DCLogic {
       window.addEventListener('scrollend', done); this.workT = setTimeout(done, 1600);
       window.scrollTo({ top: this.psYFor(0), behavior: still ? 'auto' : 'smooth' });
     } else if (target) target.scrollIntoView({ behavior: still ? 'auto' : 'smooth', block: 'start' });
-    this.setState({ section: id === 'top' ? '' : id });
+    this.setState({ section: id === 'top' ? '' : id }); this.syncHash(id === 'top' ? '' : id);
+  }
+  // Keeps the address in step with the section on screen (/#journey …), so it can be copied and shared; no history entries.
+  syncHash(id) {
+    const h = id && SECTION_IDS.includes(id) ? '#' + id : '';
+    if ((window.location.hash || '') !== h) try { history.replaceState(history.state, '', window.location.pathname + window.location.search + h); } catch (e) {}
   }
   async copyEmail() {
     const el = document.getElementById('email-text');
