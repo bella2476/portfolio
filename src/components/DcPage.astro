@@ -102,6 +102,17 @@ document.addEventListener('click', function (e) {
       // Apply the saved theme before first paint so pages never flash the wrong one (light by default).
       try { if (localStorage.getItem('a2-theme') === 'dark') document.documentElement.setAttribute('data-theme', 'dark'); } catch (e) {}
     </script>
+    <script is:inline>
+      /* Background videos stay silent. The renderer writes muted as an attribute, which browsers ignore once an element exists,
+         so the muted property is set on every video as it is added and again whenever one loads or starts. Videos with controls
+         (the fullscreen viewer) keep their own setting. */
+      (() => {
+        const hush = (v) => { if (v instanceof HTMLMediaElement && !v.controls && !v.muted) { v.defaultMuted = true; v.muted = true; } };
+        const sweep = (root) => { if (root.querySelectorAll) root.querySelectorAll('video,audio').forEach(hush); };
+        ['loadstart', 'loadedmetadata', 'play', 'playing', 'volumechange'].forEach((ev) => document.addEventListener(ev, (e) => hush(e.target), true));
+        new MutationObserver((ms) => ms.forEach((m) => m.addedNodes.forEach((n) => { hush(n); sweep(n); }))).observe(document.documentElement, { childList: true, subtree: true });
+      })();
+    </script>
   </head>
   <body>
     <template id="dc-tpl" set:html={page.body}></template>
