@@ -3394,7 +3394,14 @@ class Component extends DCLogic {
       const done = () => { window.removeEventListener('scrollend', done); clearTimeout(this.workT); toCover(); };
       window.addEventListener('scrollend', done); this.workT = setTimeout(done, 1600);
       window.scrollTo({ top: this.psYFor(0), behavior: still ? 'auto' : 'smooth' });
-    } else if (target) target.scrollIntoView({ behavior: still ? 'auto' : 'smooth', block: 'start' });
+    } else if (id === 'top') {
+      // The very top, where the nav opens out to its full width. As it opens, the browser nudges the page to keep its place,
+      // so once the glide ends it settles the last few pixels onto the top.
+      const done = () => { window.removeEventListener('scrollend', done); clearTimeout(this.topT); if (window.scrollY > 0 && window.scrollY < 200) window.scrollTo({ top: 0, behavior: 'auto' }); };
+      window.addEventListener('scrollend', done); this.topT = setTimeout(done, 1400);
+      window.scrollTo({ top: 0, behavior: still ? 'auto' : 'smooth' });
+    }
+    else if (target) target.scrollIntoView({ behavior: still ? 'auto' : 'smooth', block: 'start' });
     this.setState({ section: id === 'top' ? '' : id }); this.syncHash(id === 'top' ? '' : id);
   }
   // Keeps the address in step with the section on screen (/#journey …), so it can be copied and shared; no history entries.
