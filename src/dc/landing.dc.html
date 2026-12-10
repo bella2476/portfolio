@@ -255,6 +255,7 @@ html{scroll-snap-type:y proximity}
 #contact #chat-panel>div{margin-top:0 !important}
 #contact .site-foot{position:relative;width:100%;max-width:1120px;margin-left:auto !important;margin-right:auto !important}
 #contact .site-foot{margin-top:24px !important}
+@media (max-width: 700px){#contact #chat-panel{padding-bottom:0 !important}} /* phones: the words sit in the middle of the screen */
 .brand-name{display:flex;align-items:center;align-self:stretch}
 .brand-hand{display:block;height:15px;width:auto;aspect-ratio:548/138;fill:currentColor;fill-rule:evenodd;overflow:visible;transition:transform .25s cubic-bezier(.2,.8,.2,1)}
 .brand-name:hover .brand-hand{transform:rotate(-3deg) scale(1.06)}
@@ -2013,7 +2014,20 @@ class Component extends DCLogic {
     let tick = false;
     this.blotL = null;
     this.blotFrame = () => { tick = false; this.blotUpdate(); };
-    this.blotOnScroll = () => { if (!tick) { tick = true; requestAnimationFrame(this.blotFrame); } };
+    this.blotOnScroll = () => {
+      const y = window.scrollY, prev = this.introPrevY == null ? y : this.introPrevY; this.introPrevY = y;
+      if (this.introGestureY != null && y > prev && Date.now() >= (this.navLockUntil || 0)) {
+        const free = this.introFreeEnd();
+        if (free > 4 && this.introGestureY < free - 4 && prev < free - 1 && y > free + 1) {
+          this.introGestureY = null; window.scrollTo({ top: free, behavior: 'auto' }); this.introPrevY = free;
+          const h = document.documentElement; h.style.overflow = 'hidden'; clearTimeout(this.introStopT);
+          this.introStopT = setTimeout(() => { h.style.overflow = ''; if (Math.abs(window.scrollY - free) > 1) window.scrollTo({ top: free, behavior: 'auto' }); }, 90);
+        }
+      }
+      if (!tick) { tick = true; requestAnimationFrame(this.blotFrame); }
+    };
+    this.introTouch = () => { this.introGestureY = window.scrollY; };
+    window.addEventListener('touchstart', this.introTouch, { passive: true });
     this.blotOnResize = () => { this.blotL = null; this.blotOnScroll(); };
     window.addEventListener('scroll', this.blotOnScroll, { passive: true });
     window.addEventListener('resize', this.blotOnResize);
@@ -2022,10 +2036,16 @@ class Component extends DCLogic {
     if (window.ResizeObserver) { this.blotRo = new ResizeObserver(this.blotOnResize); const t = document.querySelector('#top .top-in'); if (t) this.blotRo.observe(t); }
     this.blotOnScroll();
   }
+  // Where the ink-blot runway starts: on a phone the intro is taller than the screen, so it first scrolls freely to its end.
+  introFreeEnd() {
+    const sec = document.getElementById('top'), st = sec && sec.querySelector('.top-stage'); if (!st) return 0;
+    const rel = st.getBoundingClientRect().top - sec.getBoundingClientRect().top;
+    return Math.max(0, Math.round(rel > 0.5 ? window.scrollY - rel : sec.getBoundingClientRect().top + window.scrollY - (parseFloat(getComputedStyle(st).top) || 0)));
+  }
   blotStop() {
     clearTimeout(this.psLockT); document.documentElement.style.overflow = ""; document.documentElement.style.scrollbarGutter = "";
     if (!this.blotOnScroll) return;
-    window.removeEventListener('scroll', this.blotOnScroll);
+    window.removeEventListener('scroll', this.blotOnScroll); window.removeEventListener('touchstart', this.introTouch); clearTimeout(this.introStopT);
     window.removeEventListener('resize', this.blotOnResize);
     window.removeEventListener('load', this.blotOnResize);
     if (this.blotRo) this.blotRo.disconnect();
@@ -2147,7 +2167,8 @@ class Component extends DCLogic {
     const vh = window.innerHeight, pr = document.getElementById('projects');
     if (pr) { // stopped part-way through the ink-blot intro: carry on to the end it was heading for
       const y = window.scrollY, land = Math.round(y + pr.getBoundingClientRect().top - PS_HDR);
-      if (y > 2 && y < land - 2) { const still = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches; window.scrollTo({ top: this.scrollDir < 0 ? 0 : land, behavior: still ? 'auto' : 'smooth' }); return; }
+      const free = this.introFreeEnd();
+      if (y > free + 2 && y < land - 2) { const still = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches; window.scrollTo({ top: this.scrollDir < 0 ? free : land, behavior: still ? 'auto' : 'smooth' }); return; }
     }
     for (const id of ['journey-h', 'tinkering-h']) {
       const h = document.getElementById(id); if (!h) continue;
