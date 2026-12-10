@@ -401,6 +401,11 @@ html{scroll-snap-type:y proximity}
 }
 @media (max-width: 860px) and (max-height: 760px){html:not(.ps-full) .ps .cs-para{display:none}}
 .ps-close{display:none}
+@media (max-width: 860px) and (prefers-reduced-motion: no-preference){
+#tinkering.sec-rv[data-rv]>p,#tinkering.sec-rv[data-rv] .tk-card{opacity:0;transform:translateY(32px);transition:opacity .55s ease,transform .8s cubic-bezier(.2,.7,.2,1)}
+#tinkering.sec-rv[data-rv]>p[data-rv="in"],#tinkering.sec-rv[data-rv] .tk-card[data-rv="in"]{opacity:1;transform:none}
+#tinkering.sec-rv[data-rv]>.tk-grid{transform:none} /* the pieces rise on their own, not the whole section */
+}
 @media (max-width: 860px){
 .ps-dashes{display:none !important} /* phones: no pagination; the chapter's button opens its case studies */
 html.ps-full .a2-header{visibility:hidden;opacity:0;pointer-events:none}
@@ -1569,6 +1574,7 @@ class Component extends DCLogic {
     this.handInit();
     this.ctEraseInit();
     this.mpInit();
+    this.tkRvInit();
     this.ldSync = () => { if (this.ldRaf) return; this.ldRaf = requestAnimationFrame(() => { this.ldRaf = 0; this.ldInkSync(); }); };
     this.ldResize = () => { this.ldDrawn = false; this.ldSync(); };
     window.addEventListener('scroll', this.ldSync, { passive: true }); window.addEventListener('resize', this.ldResize);
@@ -2628,6 +2634,34 @@ class Component extends DCLogic {
   // settles there; the page never drifts or coasts in between. Long sections (Tinkering's cards, the Journey list,
   // a tall intro) are turned in screen-sized steps, each bringing the next item up under the nav. Work chapters still
   // rise over each other, and Contact is still reached by the rub-out.
+  // Phones: Tinkering plays in piece by piece each time a page of it settles on screen: the title draws, then the line
+  // under it, then each card in turn. A piece that leaves the screen resets, so it plays again next time.
+  tkRvInit() {
+    if (typeof window === 'undefined' || /jsdom/i.test(navigator.userAgent || '')) return;
+    if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const run = () => {
+      const sec = document.getElementById('tinkering'); if (!sec) return;
+      const phone = window.innerWidth <= 860, items = [sec.querySelector(':scope > p'), ...sec.querySelectorAll('.tk-card')].filter(Boolean);
+      if (!phone) { sec.removeAttribute('data-rv'); items.forEach((el) => { el.removeAttribute('data-rv'); el.style.transitionDelay = ''; }); return; }
+      sec.setAttribute('data-rv', '');
+      const vh = window.innerHeight, h = document.getElementById('tinkering-h'), hr = h && h.getBoundingClientRect();
+      const still = this.state.tkStill; // painted back from Contact: already in place
+      const titleOn = hr && hr.top > 0 && hr.bottom < vh && !still;
+      let k = 0;
+      items.forEach((el) => {
+        const r = el.getBoundingClientRect(), seen = r.top < vh - 48 && r.bottom > 72, gone = r.bottom <= 0 || r.top >= vh;
+        if (gone && el.dataset.rv === 'in') { el.dataset.rv = ''; el.style.transitionDelay = '0s'; }
+        else if (seen && el.dataset.rv !== 'in') {
+          el.style.transitionDelay = still ? '0s' : ((titleOn ? 0.45 : 0.05) + 0.16 * k++).toFixed(2) + 's';
+          el.dataset.rv = 'in';
+        }
+      });
+    };
+    // after the page settles (a glide or a swipe), not while it is still moving
+    this.tkRv = () => { clearTimeout(this.tkRvT); this.tkRvT = setTimeout(run, 90); };
+    window.addEventListener('scroll', this.tkRv, { passive: true }); window.addEventListener('resize', this.tkRv);
+    this.tkRv();
+  }
   mpOn() { return !!(this.mp && this.mp.on); }
   mpInit() {
     if (typeof window === 'undefined' || /jsdom/i.test(navigator.userAgent || '')) return;
@@ -3199,6 +3233,7 @@ class Component extends DCLogic {
     this.blotStop();
     this.psTeardown();
     this.mpStop();
+    if (this.tkRv) { window.removeEventListener('scroll', this.tkRv); window.removeEventListener('resize', this.tkRv); clearTimeout(this.tkRvT); }
     if (this.csCheck) { window.removeEventListener('scroll', this.csCheck); window.removeEventListener('resize', this.csCheck); }
     clearTimeout(this.cvT); document.removeEventListener("toggle", this.onRoleToggle, true);
     if (this.onPageHide) window.removeEventListener('pagehide', this.onPageHide);
