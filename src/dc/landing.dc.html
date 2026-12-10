@@ -244,7 +244,7 @@ html{scroll-snap-type:y proximity}
 /* Handwritten name in the header */
 .ct-hand{width:min(640px,100%);height:auto;margin:0 auto}
 /* Contact: its own full-screen spread, the panel filling the space between the nav and the footer */
-#contact{box-sizing:border-box;min-height:100vh;min-height:100svh;display:flex;flex-direction:column;padding-top:96px !important;padding-bottom:28px !important}
+#contact{box-sizing:border-box;min-height:100vh;min-height:100svh;min-height:100dvh;display:flex;flex-direction:column;padding-top:96px !important;padding-bottom:28px !important}
 #contact #chat-panel{flex:1 1 auto;justify-content:center}
 /* the last page wears the intro's background: plain page colour with the dot grid, edge to edge */
 #contact{max-width:none !important;position:relative;background:var(--bg)}
@@ -261,7 +261,7 @@ html{scroll-snap-type:y proximity}
 @media (prefers-reduced-motion: reduce){.brand-hand{transition:none}.brand-name:hover .brand-hand{transform:none}}
 .ps-sr{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
 .ps{position:relative;box-sizing:border-box;width:100vw;margin:0 0 0 calc(50% - 50vw);height:calc((var(--ps-n) - 1) * var(--ps-spp, 1) * 100lvh + 100svh - 57px)}
-.ps-stage{background:var(--bg);touch-action:pan-y;overscroll-behavior-x:none;--gut:clamp(16px,4vw,40px);position:sticky;top:57px;height:calc(100svh - 57px);overflow:hidden;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);outline:none;border-bottom:1px solid var(--line)}
+.ps-stage{background:var(--bg);touch-action:pan-y;overscroll-behavior-x:none;--gut:clamp(16px,4vw,40px);position:sticky;top:57px;height:calc(100svh - 57px);height:calc(100dvh - 57px);overflow:hidden;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);outline:none;border-bottom:1px solid var(--line)}
 .ps-stage:focus-visible{outline:2px solid var(--accent);outline-offset:-6px}
 .ps-text{display:flex;flex-direction:column;justify-content:center;gap:clamp(14px,2.4vh,26px);min-height:0;padding:clamp(28px,5vh,56px) clamp(32px,4.5vw,80px) clamp(28px,5vh,56px) max(var(--gut),calc((100vw - 1200px) / 2))}
 .ps-visual{position:relative;overflow:hidden;background:var(--surface);transition:background-color .35s ease;container-type:size;--pad:clamp(32px,4vw,64px)}
@@ -772,7 +772,7 @@ html{scroll-snap-type:y proximity}
 #tinkering-h+p{color:#C9CBD8 !important}
 .tl-stage{touch-action:pan-y;overscroll-behavior-x:contain;position:relative;height:var(--tl-h, clamp(470px, calc(100svh - 340px), 600px));overflow:hidden;container-type:size;outline:none}
 /* The picture is as large as fits, up to 570 wide (room is kept for words beside it); picture, line and labels are centred together in the space. */
-.tl-stage>*{--tl-vh:max(140px, min(calc(100cqh - 240px - var(--tl-sh, 0px)), calc(84cqw / 1.5), 380px));--tl-y:calc(max(16px, (100cqh - var(--tl-sh, 0px) + 44px - var(--tl-vh) - 150px) / 2 + var(--tl-lift, 0px) / 2) + var(--tl-vh) + 40px)} /* centred between the view switch above and the dashes below */
+.tl-stage>*{--tl-vh:max(var(--tl-vmin, 140px), min(calc(100cqh - 240px - var(--tl-sh, 0px)), calc(84cqw / 1.5), 380px));--tl-y:calc(max(16px, (100cqh - var(--tl-sh, 0px) + 44px - var(--tl-vh) - 150px) / 2 + var(--tl-lift, 0px) / 2) + var(--tl-vh) + 40px)} /* centred between the view switch above and the dashes below */
 .tl-stage:focus-visible{outline:2px solid var(--accent);outline-offset:-6px;border-radius:12px}
 .tl-dashes{display:flex;justify-content:center;gap:2px;padding-bottom:16px}
 .tl-track{transition:transform .8s cubic-bezier(.2,.8,.2,1)}
@@ -823,7 +823,7 @@ html{scroll-snap-type:y proximity}
 .tl-stop[data-st="ahead"] .tl-lbl,.tl-stop[data-st="past"] .tl-lbl{opacity:.42}
 .tl-stop[data-st="cur"] .tl-lbl{opacity:1;transform:translateX(-50%) scale(1.14)}
 .tl-stop[data-st="cur"] .tl-yr{color:var(--accent)}
-@media (max-width: 600px){.tl-lbl{width:calc(var(--tl-s) - 16px)}.tl-lrole{font-size:13px}.tl-lco{font-size:12px}.tl-sum{font-size:15px}.tl-yr{font-size:11px}.tl-stop[data-st="cur"] .tl-lbl{transform:translateX(-50%) scale(1.1)}}
+@media (max-width: 600px){#journey .jr-head{margin-bottom:16px}#jr-tl .tl-stage>*{--tl-vmin:104px}#jr-tl .tl-dashes{padding-bottom:4px}#jr-tl .tl-sums{top:calc(var(--tl-y) + 126px)}.tl-lbl{width:calc(var(--tl-s) - 16px)}.tl-lrole{font-size:13px}.tl-lco{font-size:12px}#jr-tl .tl-sum{font-size:14px;line-height:1.45;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden}.tl-yr{font-size:11px}.tl-stop[data-st="cur"] .tl-lbl{transform:translateX(-50%) scale(1.1)}}
 @media (prefers-reduced-motion: reduce){.tl-lbl{transition:none}}
 /* What each role was about: on wide screens, words on the left and the example on the right, both above the line,
    with the current dot between them. On narrow screens the words sit under the labels. */
@@ -852,7 +852,7 @@ html{scroll-snap-type:y proximity}
 .tk-grid[data-fit]{height:var(--tk-gh);grid-template-rows:minmax(0,1fr) minmax(0,1fr)}
 .tk-grid[data-fit] .tk-card{min-height:0}
 .tk-grid[data-fit] .tk-media,.tk-grid[data-fit] .tk-card.is-tall .tk-media,.tk-grid[data-fit] .tk-card.is-wide .tk-media{aspect-ratio:auto;flex:1 1 auto;min-height:0}
-.tk-grid[data-fit] .tk-phone{zoom:var(--tk-pz, 1)}
+.tk-grid[data-fit] .tk-phone,.tk-grid[data-mfit] .tk-phone{zoom:var(--tk-pz, 1)}
 /* The invite's phone sits on a dark, moody night ground (candlelight glow at the top) to match the invite itself. */
 .tk-card.is-phone .tk-media.tk-phone-stage{background:radial-gradient(120% 70% at 50% 0%,#2E2840 0%,#1A1726 55%,#0E0C16 100%);color:#C9C4D6}
 .tk-phone-stage .tk-hint{color:#B9B2CB}
@@ -1580,7 +1580,16 @@ class Component extends DCLogic {
       if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
       this.markIntroSeen();
       if (kind === 'reload') { if (window.location.hash) history.replaceState(null, '', window.location.pathname + window.location.search); window.scrollTo(0, 0); }
-      else if (kind === 'navigate' && SECTION_IDS.includes(hashId)) { window.scrollTo(0, 0); setTimeout(() => this.goTo(null, hashId), 120); }
+      else if (kind === 'navigate' && SECTION_IDS.includes(hashId)) {
+        window.scrollTo(0, 0); setTimeout(() => this.goTo(null, hashId), 120);
+        // On a slow connection pictures above still arrive after the jump and push the section down: once the page has
+        // loaded (and again a moment later), land on it exactly, unless the reader has started scrolling themselves.
+        let moved = false; const mark = () => { moved = true; };
+        ['wheel', 'touchstart', 'keydown'].forEach((t) => window.addEventListener(t, mark, { once: true, passive: true }));
+        const fix = () => { if (!moved && window.location.hash === '#' + hashId) this.goTo(null, hashId); };
+        const afterLoad = () => { setTimeout(fix, 300); setTimeout(fix, 2200); };
+        if (document.readyState === 'complete') setTimeout(afterLoad, 1800); else window.addEventListener('load', afterLoad, { once: true });
+      }
       else if (this.returning) this.restoreReturn(); }
     // Remember where the reader is, for when they come back from a case study.
     this.onPageHide = () => {
@@ -2205,9 +2214,10 @@ class Component extends DCLogic {
         if (back && ol) { ol.dataset.rise = '1'; clearTimeout(this.jrRiseT); this.jrRiseT = setTimeout(() => { delete ol.dataset.rise; }, 1600); }
       });
     };
-    if (back) { if (!stage || !svg0 || !this.tl) return toList(); }
+    const phone = !!stage && stage.clientWidth < 700; // on a phone the title stays put above the timeline
+    if (back) { if (!stage || !svg0 || !this.tl || phone) return toList(); }
     else {
-      if (!stage || !svg0) { this.tlOpened = false; this.jrTlCheck(); return; }
+      if (!stage || !svg0 || phone) { if (stage && svg0) { this.jrTlFit(el, stage); this.jrTlLayout(stage); this.tl.vh = window.innerHeight; this.jrTlApply(true); } this.tlOpened = false; this.jrTlCheck(); return; }
       this.jrTlFit(el, stage); this.jrTlLayout(stage); this.tl.vh = window.innerHeight; this.jrTlApply(true);
     }
     let done = false, raf = 0, wait = 0, layer = null;
@@ -2387,9 +2397,9 @@ class Component extends DCLogic {
     const sh = Math.max(0, ...Array.from(stage.querySelectorAll('.tl-sum')).map((x) => x.offsetHeight)) + 24;
     stage.style.setProperty('--tl-sh', sh + 'px');
     // The stage reaches up into the space the title leaves when it has dropped into the line (the head stays on top).
-    const up = stage.clientWidth >= 700 ? 64 : 16;
+    const phone = stage.clientWidth < 700, up = phone ? 0 : 64;
     stage.style.marginTop = -up + 'px'; stage.style.setProperty('--tl-lift', up / 2 + 'px');
-    const h = Math.max(420 + sh, Math.round(window.innerHeight - headBottom - (dashes ? dashes.offsetHeight : 60) + up));
+    const h = Math.max(phone ? 250 + sh : 420 + sh, Math.round(window.innerHeight - headBottom - (dashes ? dashes.offsetHeight : 60) + up));
     stage.style.setProperty('--tl-h', h + 'px');
   }
   jrTlLayout(stage) {
@@ -2410,8 +2420,8 @@ class Component extends DCLogic {
     const len = path.getTotalLength();
     path.style.strokeDasharray = bg.style.strokeDasharray = len + ' ' + (len + 10);
     stage.style.setProperty('--tl-s', S + 'px');
-    const idx = this.tl ? this.tl.idx : (this.state.jrIdx || 0);
-    this.tl = { W, S, total, len, path, bg, stage, idx, track: stage.querySelector('.tl-track'), stops: Array.from(stage.querySelectorAll('.tl-stop')),
+    const idx = this.tl ? this.tl.idx : (this.state.jrIdx || 0), open = !!(this.tl && this.tl.open); // a re-fit (a phone's toolbar sliding away) keeps it open
+    this.tl = { W, S, total, len, path, bg, stage, idx, open, track: stage.querySelector('.tl-track'), stops: Array.from(stage.querySelectorAll('.tl-stop')),
       vis: Array.from(stage.querySelectorAll('.tl-vis')), txt: Array.from(stage.querySelectorAll('.tl-txt')), sum: Array.from(stage.querySelectorAll('.tl-sum')) };
   }
   // The opening: the first dot lands, then the faint line draws outwards from it, showing the roles still to come.
@@ -2479,7 +2489,16 @@ class Component extends DCLogic {
     if (typeof window === 'undefined' || /jsdom/i.test(navigator.userAgent || '')) return;
     this.tkFit = () => {
       const grid = document.querySelector('#tinkering .tk-grid'), h2 = document.getElementById('tinkering-h'); if (!grid || !h2) return;
-      if (window.innerWidth < 860) { delete grid.dataset.fit; grid.style.removeProperty('--tk-gh'); grid.style.removeProperty('--tk-pz'); return; }
+      if (window.innerWidth < 860) {
+        delete grid.dataset.fit; grid.style.removeProperty('--tk-gh');
+        const card = grid.querySelector('.tk-card.is-phone'), ph = card && card.querySelector('.tk-phone'); if (!card || !ph) return;
+        const pz = parseFloat(grid.style.getPropertyValue('--tk-pz')) || 1, phH = ph.getBoundingClientRect().height;
+        const rest = card.getBoundingClientRect().height - phH, natural = phH / pz;
+        grid.dataset.mfit = '1';
+        grid.style.setProperty('--tk-pz', Math.max(0.4, Math.min(1, (window.innerHeight - 57 - 24 - rest) / natural)).toFixed(3));
+        return;
+      }
+      delete grid.dataset.mfit;
       const above = grid.getBoundingClientRect().top - h2.getBoundingClientRect().top;
       const gh = Math.max(400, Math.round(window.innerHeight - SEC_SNAP - above - 28));
       grid.dataset.fit = '1'; grid.style.setProperty('--tk-gh', gh + 'px');
