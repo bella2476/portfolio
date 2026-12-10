@@ -1587,7 +1587,19 @@ class Component extends DCLogic {
         // loaded (and again a moment later), land on it exactly, unless the reader has started scrolling themselves.
         let moved = false; const mark = () => { moved = true; };
         ['wheel', 'touchstart', 'keydown'].forEach((t) => window.addEventListener(t, mark, { once: true, passive: true }));
-        const fix = () => { if (!moved && window.location.hash === '#' + hashId) this.goTo(null, hashId); };
+        // Put the section exactly in place, instantly (a smooth scroll can be cut short while pictures above are still loading).
+        const fix = () => {
+          if (moved) return;
+          const c = document.getElementById('contact'), h = document.querySelector('#' + hashId + ' h2');
+          const y = hashId === 'work' && this.ps && document.getElementById('projects') ? this.psYFor(0)
+            : hashId === 'contact' ? (c ? Math.round(c.getBoundingClientRect().top + window.scrollY) : null)
+            : (h ? Math.round(h.getBoundingClientRect().top + window.scrollY - SEC_SNAP) : null);
+          if (y == null) return;
+          this.navLockUntil = Date.now() + 400; if (hashId === 'contact') { this.ctErased = true; this.ctSkipUntil = Date.now() + 600; }
+          if (Math.abs(window.scrollY - y) > 1) window.scrollTo({ top: y, behavior: 'instant' });
+          if (this.state.section !== hashId) this.setState({ section: hashId }); this.syncHash(hashId);
+        };
+        setTimeout(fix, 1000);
         const afterLoad = () => { setTimeout(fix, 300); setTimeout(fix, 2200); };
         if (document.readyState === 'complete') setTimeout(afterLoad, 1800); else window.addEventListener('load', afterLoad, { once: true });
       }
