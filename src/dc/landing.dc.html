@@ -2557,7 +2557,9 @@ class Component extends DCLogic {
     const holdAtJr = () => { const j = jrRest(); return j != null && jrFits() && Math.abs(window.scrollY - j) <= 30; };
     let freshJr = false, touchFreshJr = false, glideUntil = 0, valley = Infinity;
     // A deliberate scroll down from Journey glides the page to Tinkering's resting place, like turning a page.
-    const glideToTk = () => { const f = this.ctFreezeY(); if (f != null) glideTo(f); };
+    // Tinkering's title resting under the nav (on a phone the section is taller than the screen, so this sits above the hold at its end)
+    const tkRest = () => { const h = document.getElementById('tinkering-h'), f = this.ctFreezeY(); if (!h) return f; const t = Math.round(h.getBoundingClientRect().top + window.scrollY - SEC_SNAP); return f != null ? Math.min(t, f) : t; };
+    const glideToTk = () => { const t = tkRest(); if (t != null) glideTo(t); };
     // Up from Tinkering (when it fits on one screen, so the resting place is its top): glide back to Journey.
     const tkFits = () => { const h = document.getElementById('tinkering-h'), f = this.ctFreezeY(); return !!h && f != null && Math.abs(h.getBoundingClientRect().top + window.scrollY - SEC_SNAP - f) <= 2; };
     const glideToJr = () => { const j = jrRest(); if (j != null) glideTo(j); };
@@ -2646,9 +2648,17 @@ class Component extends DCLogic {
       const f = this.ctFreezeY(); if (f == null) return;
       if (y <= f + 2) { this.ctErased = false; } // back on Tinkering or above, however the page got there (nav, keys, scrollbar): ready to play again
       if (Date.now() < (this.navLockUntil || 0) || Date.now() < (this.ctSkipUntil || 0)) return; // a nav jump is under way
-      { const j = jrRest(); if (j != null && down && prevY < j - 1 && y > j + 1 && !this.ctErased) { window.scrollTo({ top: j, behavior: 'auto' }); lastY = j; return; } } // land on Journey
+      // On a touch screen a flick's momentum carries on past a plain scrollTo: stop the page for a moment to end it.
+      const stopAt = (to) => {
+        window.scrollTo({ top: to, behavior: 'auto' }); lastY = to;
+        if (!(window.matchMedia && window.matchMedia('(pointer: coarse)').matches)) return;
+        const h = document.documentElement; h.style.overflow = 'hidden'; clearTimeout(this.ctStopT);
+        this.ctStopT = setTimeout(() => { h.style.overflow = ''; if (Math.abs(window.scrollY - to) > 1) window.scrollTo({ top: to, behavior: 'auto' }); }, 90);
+      };
+      { const j = jrRest(); if (j != null && !this.ctErased && ((down && prevY < j - 1 && y > j + 1) || (!down && prevY > j + 1 && y < j - 1))) { stopAt(j); return; } } // land on Journey, either way
+      { const t = tkRest(); if (t != null && t < f - 2 && !this.ctErased && ((down && prevY < t - 1 && y > t + 1) || (!down && prevY > t + 1 && y < t - 1))) { stopAt(t); return; } } // land on Tinkering's top, either way
       const c = document.getElementById('contact'), top = c && c.getBoundingClientRect().top;
-      if (!this.ctErased) { if (down && y > f + 1) window.scrollTo({ top: f, behavior: 'auto' }); return; }
+      if (!this.ctErased) { if (down && y > f + 1) stopAt(f); return; }
       // on Contact: carried up off its top (scrollbar, momentum): back to its top and hold
       if (!down && top > 3 && top < window.innerHeight * 0.6) window.scrollTo({ top: Math.round(y + top), behavior: 'auto' });
     };
@@ -2925,7 +2935,7 @@ class Component extends DCLogic {
     if (this.tkFit) window.removeEventListener('resize', this.tkFit);
     if (this.tkFitScroll) window.removeEventListener('scroll', this.tkFitScroll);
     if (this.jrIntroStop) this.jrIntroStop();
-    clearTimeout(this.secSnapT); clearTimeout(this.secTrackT); clearTimeout(this.goSettleT);
+    clearTimeout(this.secSnapT); clearTimeout(this.secTrackT); clearTimeout(this.ctStopT); clearTimeout(this.goSettleT);
     if (this.jrTlCheck) { window.removeEventListener('scroll', this.jrTlCheck); window.removeEventListener('resize', this.jrTlCheck); window.removeEventListener('wheel', this.jrTlWheel); window.removeEventListener('touchstart', this.jrTlTouchStart); window.removeEventListener('touchmove', this.jrTlTouchMove); document.removeEventListener('keydown', this.jrTlKey); }
     if (this.ctEraseScroll) window.removeEventListener('scroll', this.ctEraseScroll);
     if (this.ctKey) window.removeEventListener('keydown', this.ctKey);
