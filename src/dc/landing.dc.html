@@ -1556,6 +1556,7 @@ class Component extends DCLogic {
     this.psInit();
     this.handInit();
     this.ctEraseInit();
+    this.mpInit();
     this.ldSync = () => { if (this.ldRaf) return; this.ldRaf = requestAnimationFrame(() => { this.ldRaf = 0; this.ldInkSync(); }); };
     this.ldResize = () => { this.ldDrawn = false; this.ldSync(); };
     window.addEventListener('scroll', this.ldSync, { passive: true }); window.addEventListener('resize', this.ldResize);
@@ -2195,7 +2196,8 @@ class Component extends DCLogic {
   // Is the floating nav over the dark ink (the growing blot, or a chapter slide)? Then it switches to light-on-dark so it sits back.
   // Once scrolling settles near the "My journey so far" or "Tinkering" title, glide the last few pixels so the title rests
   // just under the nav (the same spot the nav links use). Far from a title, the page is left exactly where it was.
-  secSnap() {
+  secSnap(force) {
+    if (this.mpOn() && !force) return; // phones turn whole pages and always land exactly
     const ps = this.ps; if (Date.now() < (this.navLockUntil || 0) || (ps && (ps.snapping || ps.touching))) return;
     const vh = window.innerHeight, pr = document.getElementById('projects');
     if (pr) { // stopped part-way through the ink-blot intro: carry on to the end it was heading for
@@ -2585,6 +2587,156 @@ class Component extends DCLogic {
   }
   // Leaving Tinkering for Contact: the page is rubbed out in up-and-down strokes, then the page snaps to the
   // contact spread, which shows through as the rubbed-out layer fades. Plays each time you come down from Tinkering.
+  // Phones: the page turns like a book. A deliberate swipe up or down glides to the next (or previous) resting place and
+  // settles there; the page never drifts or coasts in between. Long sections (Tinkering's cards, the Journey list,
+  // a tall intro) are turned in screen-sized steps, each bringing the next item up under the nav. Work chapters still
+  // rise over each other, and Contact is still reached by the rub-out.
+  mpOn() { return !!(this.mp && this.mp.on); }
+  mpInit() {
+    if (typeof window === 'undefined' || /jsdom/i.test(navigator.userAgent || '')) return;
+    const mq = window.matchMedia ? window.matchMedia('(pointer: coarse)') : null;
+    const mp = this.mp = { on: false, busy: false, rest: 0, g: null };
+    const sync = () => { mp.on = !!(mq && mq.matches) && window.innerWidth < 860; };
+    sync(); this.mpSync = sync; window.addEventListener('resize', sync);
+    const INTENT = 26;
+    // The nearest element under the finger that scrolls by itself in that direction (the timeline's words, a full-screen view).
+    const canScroll = (n, ax, dir) => ax === 'y'
+      ? n.scrollHeight > n.clientHeight + 1 && (dir > 0 ? n.scrollTop + n.clientHeight < n.scrollHeight - 1 : n.scrollTop > 0)
+      : n.scrollWidth > n.clientWidth + 1 && (dir > 0 ? n.scrollLeft + n.clientWidth < n.scrollWidth - 1 : n.scrollLeft > 0);
+    // The nearest thing under the finger that scrolls by itself in that direction (the timeline's words, the invite's own page).
+    const ownScroll = (el, ax, dir) => {
+      for (let n = el; n && n.nodeType === 1; n = n.parentElement) {
+        const doc = n.ownerDocument;
+        if (n === doc.body || n === doc.documentElement) { // the invite's own page scrolls; this page never does by itself
+          if (doc !== document && doc.scrollingElement) return canScroll(doc.scrollingElement, ax, dir);
+          return false;
+        }
+        const ov = getComputedStyle(n)[ax === 'y' ? 'overflowY' : 'overflowX'];
+        if (/(auto|scroll)/.test(ov) && canScroll(n, ax, dir)) return true;
+      }
+      return false;
+    };
+    // The invite on the Tinkering card is a page of its own: a swipe on it scrolls the invite while it can, and
+    // otherwise turns this page, the same as anywhere else (it never drags this page along by itself).
+    this.mpHookFrame = (fr) => {
+      let w, d; try { w = fr.contentWindow; d = fr.contentDocument; } catch (_) { return; }
+      if (!w || !d || !d.documentElement) return;
+      d.documentElement.style.overscrollBehavior = 'none'; if (d.body) d.body.style.overscrollBehavior = 'none';
+      w.addEventListener('touchstart', (e) => this.mpStart(e), { passive: true });
+      w.addEventListener('touchmove', (e) => this.mpMove(e), { passive: false });
+      w.addEventListener('touchend', () => this.mpEnd(), { passive: true });
+      w.addEventListener('touchcancel', () => this.mpEnd(), { passive: true });
+    };
+    this.mpStart = (e) => {
+      if (!mp.on || !e.touches || e.touches.length !== 1) { mp.g = null; return; }
+      const t = e.touches[0]; mp.g = { x: t.clientX, y: t.clientY, t0: performance.now(), axis: '', mine: false, done: false, dy: 0, el: e.target };
+    };
+    this.mpMove = (e) => {
+      const g = mp.g; if (!mp.on || !g) return;
+      if (e.touches.length !== 1) { mp.g = null; return; }
+      if (this.locks && Object.keys(this.locks).length) return; // a full-screen view is open: it scrolls by itself
+      const t = e.touches[0], dx = g.x - t.clientX, dy = g.y - t.clientY; g.dy = dy;
+      if (!g.mine && g.axis !== 'native') { // first move: the page takes the gesture unless the finger is on something that scrolls itself
+        const ax = Math.abs(dx) > Math.abs(dy) ? 'x' : 'y', dir = Math.sign(ax === 'x' ? dx : dy);
+        if (dir && ownScroll(g.el, ax, dir)) g.axis = 'native'; else g.mine = true;
+      }
+      if (g.axis === 'native') return;
+      if (e.cancelable) e.preventDefault(); // the page itself never scrolls under the finger
+      if (!g.axis && Math.max(Math.abs(dx), Math.abs(dy)) > 10) g.axis = Math.abs(dx) > Math.abs(dy) ? 'x' : 'y';
+      if (g.axis === 'x') return; // sideways: the work slides handle it
+      e.stopPropagation();
+      if (g.axis === 'y' && !g.done && Math.abs(dy) >= INTENT) { g.done = true; this.mpTurn(Math.sign(dy)); }
+    };
+    this.mpEnd = () => {
+      const g = mp.g; mp.g = null; if (!g || g.done || g.axis === 'native' || g.axis === 'x') return;
+      if (Math.abs(g.dy) >= 12 && performance.now() - g.t0 < 260) this.mpTurn(Math.sign(g.dy)); // a short quick flick
+    };
+    window.addEventListener('touchstart', this.mpStart, { passive: true, capture: true });
+    window.addEventListener('touchmove', this.mpMove, { passive: false, capture: true });
+    window.addEventListener('touchend', this.mpEnd, { passive: true, capture: true });
+    window.addEventListener('touchcancel', this.mpEnd, { passive: true, capture: true });
+  }
+  mpStop() {
+    if (!this.mp) return;
+    window.removeEventListener('resize', this.mpSync);
+    window.removeEventListener('touchstart', this.mpStart, { capture: true }); window.removeEventListener('touchmove', this.mpMove, { capture: true });
+    window.removeEventListener('touchend', this.mpEnd, { capture: true }); window.removeEventListener('touchcancel', this.mpEnd, { capture: true });
+    if (this.mp.raf) cancelAnimationFrame(this.mp.raf);
+  }
+  // Every resting place on the page, top to bottom (page scroll positions).
+  mpStops() {
+    if (this.tkFit) this.tkFit(); // Tinkering's cards at their fitted size before measuring them
+    const vh = window.innerHeight, sy = window.scrollY, under = SEC_SNAP - 12;
+    // page position from the layout itself, so cards still sliding in (transforms) don't move the resting places
+    const docY = (el) => { let y = 0, n = el; while (n) { y += n.offsetTop; n = n.offsetParent; } return y; };
+    const out = [];
+    // a to b (b is the section's last resting place), each step bringing the next item that isn't wholly in view up under the nav
+    const pages = (a, b, items) => {
+      items = items.filter((el) => el.offsetHeight > 0 && el.getClientRects().length);
+      if (b - a < 90) b = a; // a sliver over a screen: one page
+      out.push(a); let p = a;
+      for (let k = 0; p < b - 4 && k < 40; k++) {
+        let nx = null;
+        for (const el of items) { const t = docY(el), bt = t + el.offsetHeight; if (bt > p + vh - 8) { nx = t - under > p + 120 ? t - under : p + vh - under - 40; break; } }
+        if (nx == null || b - nx < 180) nx = b; // never a tiny last step
+        p = Math.min(b, Math.max(p + 60, nx)); out.push(p);
+      }
+    };
+    // a section's content end (its own bottom padding left out), as the last resting place that still shows all of it
+    const endOf = (sec, a) => { const pb = parseFloat(getComputedStyle(sec).paddingBottom) || 0; return Math.max(a, Math.round(docY(sec) + sec.offsetHeight - pb + 24 - vh)); };
+    const max = document.documentElement.scrollHeight - vh;
+    // the end of the intro, where the ink-blot runway starts (the sticky stage's own top, wherever the page is now)
+    const top = document.getElementById('top'), stg = top && top.querySelector('.top-stage');
+    const free = stg ? Math.max(0, Math.round(docY(top) - (parseFloat(getComputedStyle(stg).top) || 0))) : 0;
+    pages(0, free > 40 ? free : 0, []);
+    const work = this.ps && document.getElementById('projects') ? Math.round(this.psYFor(0)) : null;
+    if (work != null) out.push(work);
+    const jh = document.getElementById('journey-h'), th = document.getElementById('tinkering-h'), tk = document.getElementById('tinkering'), ct = document.getElementById('contact');
+    const f = this.ctFreezeY ? this.ctFreezeY() : null;
+    if (jh) { const a = docY(jh) - SEC_SNAP; pages(a, endOf(document.getElementById('journey'), a), [...document.querySelectorAll('#journey ol > li')]); }
+    if (th) { const a = docY(th) - SEC_SNAP; pages(Math.min(a, f != null ? f : a), f != null ? f : a, [...document.querySelectorAll('#tinkering .tk-card')]); }
+    if (ct) { const a = docY(ct); pages(a, Math.max(a, max), []); }
+    return [...new Set(out.map((v) => Math.max(0, Math.min(max, Math.round(v)))))].sort((a, b) => a - b);
+  }
+  mpTurn(dir) {
+    const mp = this.mp, st = this.ps, now = performance.now();
+    if (!mp || mp.busy || this.ctBusy || now < mp.rest || (st && st.chJump)) return;
+    const y = Math.round(window.scrollY), c = document.getElementById('contact'), cTop = c ? Math.round(c.getBoundingClientRect().top + window.scrollY) : null;
+    // On the work slider: down raises the next chapter, up brings the previous one back.
+    if (st && document.getElementById('projects') && Math.abs(y - this.psYFor(0)) <= 4) {
+      const ch = dir > 0 ? PS_CHAPTERS.find((k) => k > st.slide) : PS_CHAPTERS.filter((k) => k < psDeckStart(st.slide)).pop();
+      if (ch !== undefined) { this.psChapterJump(ch); mp.rest = now + 900; return; }
+    }
+    // Tinkering's end: down rubs it out to Contact; from Contact's top, up paints it back.
+    const f = this.ctFreezeY ? this.ctFreezeY() : null;
+    if (dir > 0 && f != null && !this.ctErased && Math.abs(y - f) <= 4) { this.ctErase(); mp.rest = now + 1650; return; }
+    if (dir < 0 && this.ctErased && cTop != null && Math.abs(y - cTop) <= 4) { this.ctErase(true); mp.rest = now + 1650; return; }
+    const stops = this.mpStops();
+    let to = dir > 0 ? stops.find((v) => v > y + 4) : stops.slice().reverse().find((v) => v < y - 4);
+    if (to == null) return;
+    if (dir > 0 && f != null && !this.ctErased && y < f - 4 && to > f) to = f; // Contact is only ever reached by the rub-out
+    const work = st && document.getElementById('projects') ? Math.round(this.psYFor(0)) : null;
+    const toWork = work != null && Math.abs(to - work) <= 1, runway = work != null && ((y < work && to >= work) || (y >= work && to < work && to < this.introFreeEnd() + 2));
+    this.mpGlide(toWork ? () => this.psYFor(0) : to, runway ? 1150 : Math.min(900, Math.max(620, Math.abs(to - y) * 0.55)));
+  }
+  mpGlide(to, dur) {
+    const mp = this.mp, st = this.ps, yAt = typeof to === 'function' ? to : () => to, y0 = window.scrollY, t0 = performance.now();
+    const still = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (st) { this.psCancelSnap(); st.snapping = true; }
+    mp.busy = true; this.navLockUntil = Date.now() + (still ? 0 : dur) + 150;
+    const ease = (k) => k < 0.5 ? 4 * k * k * k : 1 - Math.pow(-2 * k + 2, 3) / 2;
+    const end = () => {
+      window.scrollTo(0, Math.round(yAt())); mp.busy = false; mp.raf = 0; mp.rest = performance.now() + 120;
+      if (st) { st.snapping = false; st.snapEnd = performance.now(); }
+    };
+    if (still) { end(); return; }
+    const tick = (now) => {
+      const k = Math.min(1, (now - t0) / dur);
+      window.scrollTo(0, Math.round(y0 + (yAt() - y0) * ease(k)));
+      if (k < 1) mp.raf = requestAnimationFrame(tick); else end();
+    };
+    mp.raf = requestAnimationFrame(tick);
+  }
   ctEraseInit() {
     let lastY = window.scrollY, touchY = null;
     this.ctErased = false;
@@ -3009,6 +3161,7 @@ class Component extends DCLogic {
     if (this.handCheck) { window.removeEventListener('scroll', this.handCheck); window.removeEventListener('resize', this.handCheck); }
     this.blotStop();
     this.psTeardown();
+    this.mpStop();
     if (this.csCheck) { window.removeEventListener('scroll', this.csCheck); window.removeEventListener('resize', this.csCheck); }
     clearTimeout(this.cvT); document.removeEventListener("toggle", this.onRoleToggle, true);
     if (this.onPageHide) window.removeEventListener('pagehide', this.onPageHide);
@@ -3226,7 +3379,7 @@ class Component extends DCLogic {
     const target = id === 'top' ? document.getElementById('top') : id === 'contact' ? document.getElementById('contact') : (document.querySelector('#' + id + ' h2') || document.getElementById(id));
     const still = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     this.navLockUntil = Date.now() + 1600; // long smooth jumps pass Journey and Tinkering without landing on them
-    clearTimeout(this.goSettleT); this.goSettleT = setTimeout(() => this.secSnap(), 1700); // then settle exactly on the title, in case images loading on the way moved it
+    clearTimeout(this.goSettleT); this.goSettleT = setTimeout(() => this.secSnap(true), 1700); // then settle exactly on the title, in case images loading on the way moved it
     if (id === 'contact') { this.ctErased = true; this.ctSkipUntil = Date.now() + 2500; }
     if (id === 'work' && this.ps && document.getElementById('projects')) {
       // Work always opens on the cover slide ("Impact as a design lead"), wherever the slider was left.
@@ -3686,7 +3839,7 @@ class Component extends DCLogic {
   mountInvite() {
     const fr = document.getElementById('tk-invite');
     if (!fr || fr.dataset.ready) return;
-    const load = () => { if (fr.dataset.ready) return; fr.dataset.ready = '1'; fr.srcdoc = this.inviteHtml(); };
+    const load = () => { if (fr.dataset.ready) return; fr.dataset.ready = '1'; fr.addEventListener('load', () => { if (this.mpHookFrame) this.mpHookFrame(fr); }); fr.srcdoc = this.inviteHtml(); };
     if (!('IntersectionObserver' in window)) return load();
     if (this.inviteObs && this.inviteObsFor === fr) return;
     if (this.inviteObs) this.inviteObs.disconnect();
