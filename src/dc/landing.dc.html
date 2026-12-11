@@ -408,6 +408,9 @@ html{scroll-snap-type:y proximity}
 }
 @media (max-width: 860px){
 .ps-dashes{display:none !important} /* phones: no pagination; the chapter's button opens its case studies */
+html.ps-full .ps-dashes{display:flex !important;position:fixed;z-index:80;top:max(12px,env(safe-area-inset-top));bottom:auto;left:var(--gut);margin:0;height:44px;padding:0 6px;gap:0;align-items:center;border-radius:22px;border:1px solid var(--line);background:color-mix(in srgb,var(--bg) 82%,transparent);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)} /* full view: sticky pagination beside the close button */
+html.ps-full .ps-dash:first-child{display:none} /* the chapter page isn't part of the full view */
+html.ps-full .ps-dash{height:42px;padding:0 6px}
 html.ps-full .a2-header{visibility:hidden;opacity:0;pointer-events:none}
 html.ps-full #ps-stage{position:fixed;inset:0;top:0;height:auto;z-index:70;display:flex;flex-direction:column;overflow-x:hidden;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;border:0}
 html.ps-full #ps-stage>.ps-chapter{display:none}
