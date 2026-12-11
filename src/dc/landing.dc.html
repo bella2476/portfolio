@@ -408,15 +408,15 @@ html{scroll-snap-type:y proximity}
 }
 @media (max-width: 860px){
 .ps-dashes{display:none !important} /* phones: no pagination; the chapter's button opens its case studies */
-html.ps-full .ps-dashes{display:flex !important;position:fixed;z-index:80;top:max(12px,env(safe-area-inset-top));bottom:auto;left:var(--gut);margin:0;height:44px;padding:0 6px;gap:0;align-items:center;border-radius:22px;border:1px solid var(--line);background:color-mix(in srgb,var(--bg) 82%,transparent);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)} /* full view: sticky pagination beside the close button */
+html.ps-full .ps-dashes{display:flex !important;position:fixed;z-index:80;top:auto;bottom:max(14px,calc(6px + env(safe-area-inset-bottom)));left:50%;transform:translateX(-50%);margin:0;height:44px;padding:0 6px;gap:0;align-items:center;border-radius:22px;border:1px solid var(--line);background:color-mix(in srgb,var(--bg) 82%,transparent);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);box-shadow:0 10px 28px -14px var(--glass-shadow)} /* full view: pagination floats at the bottom of the screen */
 html.ps-full .ps-dash:first-child{display:none} /* the chapter page isn't part of the full view */
 html.ps-full .ps-dash{height:42px;padding:0 6px}
 html.ps-full .a2-header{visibility:hidden;opacity:0;pointer-events:none}
 html.ps-full #ps-stage{position:fixed;inset:0;top:0;height:auto;z-index:70;display:flex;flex-direction:column;overflow-x:hidden;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;border:0}
 html.ps-full #ps-stage>.ps-chapter{display:none}
 html.ps-full #ps-stage>.ps-visual{flex:none;height:min(46svh,420px);min-height:0}
-html.ps-full #ps-stage>.ps-text{flex:none;min-height:calc(100svh - min(46svh,420px));justify-content:flex-start;padding:24px var(--gut) max(40px,calc(24px + env(safe-area-inset-bottom)))}
-html.ps-full #ps-stage .ps-box{inset:calc(64px + env(safe-area-inset-top)) var(--gut) 16px}
+html.ps-full #ps-stage>.ps-text{flex:none;min-height:calc(100svh - min(46svh,420px));justify-content:flex-start;padding:24px var(--gut) calc(84px + env(safe-area-inset-bottom))} /* the last line clears the floating pagination */
+html.ps-full #ps-stage .ps-box{inset:calc(64px + env(safe-area-inset-top)) var(--gut) 16px} /* room for the close button */
 html.ps-full .ps-close{display:flex;position:fixed;z-index:80;top:max(12px,env(safe-area-inset-top));right:var(--gut);width:44px;height:44px;align-items:center;justify-content:center;border-radius:50%;border:1px solid var(--line);background:color-mix(in srgb,var(--bg) 82%,transparent);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);color:var(--ink);cursor:pointer}
 }
 @media (max-width: 860px) and (max-height: 760px){.ps .ps-on-cover .cs-para{display:block}.ps-toc .cs-toc li>a{padding:4px 0;font-size:13px}}
@@ -2208,7 +2208,8 @@ class Component extends DCLogic {
     this.psGo(ci + 1); this.setState({ psFull: true });
     this.psFullKey = (e) => { if (e.key === 'Escape') this.psCloseFull(); };
     this.psFullResize = () => { if (!this.psPhone()) this.psCloseFull(); };
-    window.addEventListener('keydown', this.psFullKey); window.addEventListener('resize', this.psFullResize);
+    this.psFullPin = () => { if (st.full && Math.abs(window.scrollY - st.fullY) > 1) window.scrollTo({ top: st.fullY, behavior: 'auto' }); }; // the page behind stays put
+    window.addEventListener('keydown', this.psFullKey); window.addEventListener('resize', this.psFullResize); window.addEventListener('scroll', this.psFullPin, { passive: true });
     setTimeout(() => { const b = document.querySelector('#ps-stage .ps-close'); if (b) b.focus({ preventScroll: true }); }, 60);
   }
   psCloseFull() {
@@ -2216,7 +2217,7 @@ class Component extends DCLogic {
     st.full = false; st.snapEnd = performance.now();
     const sg = document.getElementById('ps-stage'); if (sg) sg.scrollTop = 0;
     document.documentElement.classList.remove('ps-full'); this.lockScroll(false, 'psfull');
-    window.removeEventListener('keydown', this.psFullKey); window.removeEventListener('resize', this.psFullResize);
+    window.removeEventListener('keydown', this.psFullKey); window.removeEventListener('resize', this.psFullResize); window.removeEventListener('scroll', this.psFullPin);
     this.psGo(psDeckStart(st.slide)); this.setState({ psFull: false });
     if (st.fullY != null) window.scrollTo({ top: st.fullY, behavior: 'auto' });
     const go = document.querySelector('#ps-stage .ps-chapter:not(.is-off):not(.is-above):not(.is-below) .ps-ch-go'); if (go) go.focus({ preventScroll: true });
@@ -2708,7 +2709,13 @@ class Component extends DCLogic {
     this.mpMove = (e) => {
       const g = mp.g; if (!mp.on || !g) return;
       if (e.touches.length !== 1) { mp.g = null; return; }
-      if (this.locks && Object.keys(this.locks).length) return; // a full-screen view is open: it scrolls by itself
+      if (this.locks && Object.keys(this.locks).length) { // a full-screen view is open: it scrolls by itself, and never lets the page behind move
+        if (this.locks.psfull && e.cancelable) {
+          const t = e.touches[0], ly = g.ly == null ? g.y : g.ly, lx = g.lx == null ? g.x : g.lx, sy = ly - t.clientY, sx = lx - t.clientX; g.ly = t.clientY; g.lx = t.clientX;
+          if (Math.abs(sy) >= Math.abs(sx) && sy !== 0 && !ownScroll(g.el, 'y', Math.sign(sy))) e.preventDefault();
+        }
+        return;
+      }
       const t = e.touches[0], dx = g.x - t.clientX, dy = g.y - t.clientY; g.dy = dy;
       if (!g.mine && g.axis !== 'native') { // first move: the page takes the gesture unless the finger is on something that scrolls itself
         const ax = Math.abs(dx) > Math.abs(dy) ? 'x' : 'y', dir = Math.sign(ax === 'x' ? dx : dy);
