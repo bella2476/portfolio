@@ -285,7 +285,7 @@ html{scroll-snap-type:y proximity}
 .ps-fig img,.ps-fig video{display:block;max-width:100%;max-height:100%;width:auto;height:auto;border-radius:10px;box-shadow:0 30px 60px -30px var(--glass-shadow)}
 .ps.is-gl .ps-fig{visibility:hidden}
 .ps-type{display:flex;flex-direction:column;justify-content:flex-end;gap:12px;width:min(100%,100cqh * 1.6 - 2 * var(--pad) * 1.6);aspect-ratio:1.6;box-sizing:border-box;padding:7%;border-radius:10px;background:#14172B;color:#F2F0EA}
-.ps-type span{font-size:13px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:#F0805A}
+.ps-type span{font-size:13px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--tc,#F0805A)}
 .ps-type b{font-family:'Bricolage Grotesque',sans-serif;font-weight:600;font-size:clamp(28px,5.16cqw,62px);line-height:1.08}
 .ps-title .w{display:inline-block;overflow:hidden;vertical-align:top;padding-bottom:.1em;margin-bottom:-.1em;margin-right:.24em}
 .ps-title .w>span{display:inline-block}
@@ -302,8 +302,18 @@ html{scroll-snap-type:y proximity}
 .ps-wait>*{opacity:0}
 /* Cover slide: the project list sits in the visual panel and fades out as the first project glides in. */
 .ps-none{display:none!important}
+.ps-end{display:flex;flex-wrap:wrap;gap:12px;margin-top:clamp(4px,1.5vh,16px)}
+.ps-end button{all:unset;box-sizing:border-box;display:inline-flex;align-items:center;gap:10px;min-height:48px;padding:0 24px;border-radius:999px;font-size:15px;font-weight:600;cursor:pointer;transition:transform .2s cubic-bezier(.2,.8,.2,1),background-color .2s ease,border-color .2s ease,box-shadow .2s ease}
+.ps-end .ps-end-next{background:var(--ink);color:var(--bg);border:1px solid var(--ink)}
+.ps-end .ps-end-next span{display:inline-block;transition:transform .3s cubic-bezier(.2,.7,.2,1)}
+.ps-end .ps-end-next:hover{background:var(--accent);border-color:var(--accent);transform:translateY(-2px);box-shadow:0 10px 20px -14px rgba(20,23,43,.45)}
+.ps-end .ps-end-next:hover span{transform:translateX(4px)}
+.ps-end .ps-end-talk{border:1px solid color-mix(in srgb,var(--ink) 22%,transparent);color:var(--ink)}
+.ps-end .ps-end-talk:hover{border-color:var(--ink);transform:translateY(-2px);box-shadow:0 10px 20px -14px rgba(20,23,43,.45)}
+.ps-end button:active{transform:scale(.98)}
+.ps-end button:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
 .ps-text .cs-lead{max-width:44ch;margin:0!important}
-.ps-text>.ps-count{order:1}.ps-text>.ps-title{order:2}.ps-text>.cs-lead{order:3!important}.ps-text>.cs-para{order:4}.ps-text>.cs-impact{order:5}
+.ps-text>.ps-count{order:1}.ps-text>.ps-title{order:2}.ps-text>.cs-lead{order:3!important}.ps-text>.cs-para{order:4}.ps-text>.cs-impact{order:5}.ps-text>.ps-end{order:6}.ps-count b:empty{display:none}
 .ps-toc{position:absolute;inset:0;z-index:2;display:flex;align-items:center;padding:0 var(--pad);opacity:0;visibility:hidden;transition:opacity .45s ease,visibility 0s linear .45s}
 .ps-toc.is-on{opacity:1;visibility:visible;transition:opacity .6s ease .15s,visibility 0s}
 .ps-toc .cs-toc{max-width:none}
@@ -1155,6 +1165,10 @@ html.ps-full .ps-close{display:flex;position:fixed;z-index:80;top:max(12px,env(s
               <sc-for list="{{psStats}}" as="st" hint-placeholder-count="2"><div><dt>{{st.l}}</dt><dd>{{st.v}}</dd></div></sc-for>
             </dl>
           </div>
+          <sc-if value="{{psEnd}}" hint-placeholder-val="{{ false }}"><div class="{{psEndCls}}" style="--d: .75s; --dur: .9s">
+            <button type="button" class="ps-end-next" onClick="{{psNextGo}}">{{psNextLabel}} <span aria-hidden="true">→</span></button>
+            <button type="button" class="ps-end-talk" onClick="{{psContactGo}}">Get in touch</button>
+          </div></sc-if>
         </div>
         <button type="button" class="ps-close" aria-label="Close the case studies" tabindex="{{psCloseTab}}" onClick="{{psCloseFull}}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg></button>
         <div class="ps-dashes" role="group" aria-label="Projects">
@@ -1165,7 +1179,7 @@ html.ps-full .ps-close{display:flex;position:fixed;z-index:80;top:max(12px,env(s
             <figure class="{{p.figCls}}" aria-hidden="{{p.figHidden}}">
               <sc-if value="{{p.img}}" hint-placeholder-val="{{ false }}"><img src="{{p.img}}" alt="{{p.alt}}" loading="lazy" decoding="async"></sc-if>
               <sc-if value="{{p.video}}" hint-placeholder-val="{{ false }}"><video src="{{p.video}}" muted loop playsinline preload="none" aria-label="{{p.alt}}" style="{{p.vStyle}}"></video></sc-if>
-              <sc-if value="{{p.type}}" hint-placeholder-val="{{ false }}"><div class="ps-type"><span>{{p.meta}}</span><b>{{p.title}}</b></div></sc-if>
+              <sc-if value="{{p.type}}" hint-placeholder-val="{{ false }}"><div class="ps-type" style="{{p.typeStyle}}"><span>{{p.meta}}</span><b>{{p.title}}</b></div></sc-if>
             </figure>
           </sc-for>
           <!-- Cover slide: right-hand panel left empty for now (Bella will add something here). -->
@@ -1506,6 +1520,11 @@ const PS_PROJECTS = [
     para: 'Verizon Connect was running 16 apps, which was costly to maintain and left customers unsure which one they needed. Building on a mobile strategy I helped shape, I led a design team to merge overlapping apps, while also aligning product teams and go-to-market groups across the org.',
     stats: [],
     video: '/media/mobile-app-consolidation.mp4', alt: 'Separate Verizon Connect apps collapse into the single Spotlight app, then its screens appear on three phones', pos: [0.5, 0.5] },
+  // The last slide of a chapter: tees up the next chapter and invites a conversation.
+  { end: 'chapter', type: true, bg: '#505CAB', title: 'Impact on team management', meta: 'Up next', label: 'Up next', alt: 'Up next: Impact on team management',
+    headline: 'Next, how I build and lead teams',
+    para: 'Curious to hear more about any of these projects? I’d love to walk you through the detail, so get in touch.',
+    nextLabel: 'Impact on team management', stats: [] },
   // Chapter 2: team leadership. Copy from the culture cards that used to sit below the slider.
   { cover: true, hand: 'team', title: 'Impact on team management', label: 'Team & culture', headline: 'Impact on team management',
     para: 'Great work is a team sport. Years of playing hockey and crewing on racing boats taught me that the best teams are built on hard work, clear communication, trust and the agility to adapt when conditions change. I bring that same approach to every team I lead, and I actively shape the culture to help it thrive.',
@@ -1526,7 +1545,11 @@ const PS_PROJECTS = [
   { title: 'Global design sharing', meta: 'Verizon Connect', label: 'Verizon Connect · Culture',
     headline: 'Establish rituals to ensure quality is maintained',
     para: 'I’m a strong advocate of sharing work early and often, and of regular critiques to keep quality high across products. At Verizon Connect, I introduced local design critiques, which weren’t common practice at the time, and later established a monthly sharing process across the Dublin, Florence, Atlanta and Christchurch design teams to connect work across locations and reduce discrepancies across the product.',
-    stats: [], img: '/media/team-global-sharing.webp', alt: 'Design teams in Atlanta (United States), Dublin (Ireland), Florence (Italy) and Christchurch (New Zealand) connected to each other', pos: [0, 0.5] }
+    stats: [], img: '/media/team-global-sharing.webp', alt: 'Design teams in Atlanta (United States), Dublin (Ireland), Florence (Italy) and Christchurch (New Zealand) connected to each other', pos: [0, 0.5] },
+  { end: 'journey', type: true, title: 'My journey so far', meta: 'Up next', label: 'Up next', alt: 'Up next: My journey so far',
+    headline: 'Next, the journey that got me here',
+    para: 'Curious to hear more about how I lead and grow teams? I’d love to chat, so get in touch.',
+    nextLabel: 'See my journey', stats: [] }
 ];
 // Chapters: each chapter slide starts a group of slides. Sideways moves stay inside a chapter; up/down moves between chapters.
 const PS_CHAPTERS = PS_PROJECTS.map((p, i) => (p.cover ? i : -1)).filter((i) => i >= 0);
@@ -1942,12 +1965,12 @@ class Component extends DCLogic {
     else if (p.type) {
       const draw = () => {
         const c = document.createElement('canvas'); c.width = 1600; c.height = 1000; const x = c.getContext('2d');
-        x.fillStyle = '#14172B'; x.fillRect(0, 0, c.width, c.height);
-        x.fillStyle = '#F0805A'; x.font = '600 30px Hanken Grotesk, system-ui, sans-serif'; x.fillText(p.meta.toUpperCase().split('').join(String.fromCharCode(8202)), 112, 700);
+        x.fillStyle = p.bg || '#14172B'; x.fillRect(0, 0, c.width, c.height);
         x.fillStyle = '#F2F0EA'; x.font = '600 112px "Bricolage Grotesque", sans-serif';
         const words = p.title.split(' '), lines = []; let line = '';
         words.forEach((w) => { const tryL = line ? line + ' ' + w : w; if (x.measureText(tryL).width > 1380 && line) { lines.push(line); line = w; } else line = tryL; });
-        lines.push(line); lines.forEach((l, i) => x.fillText(l, 108, 840 + i * 128 - (lines.length - 1) * 128));
+        lines.push(line); const top = 840 - (lines.length - 1) * 128; lines.forEach((l, i) => x.fillText(l, 108, top + i * 128));
+        x.fillStyle = p.bg ? '#F2F0EA' : '#F0805A'; x.font = '600 30px Hanken Grotesk, system-ui, sans-serif'; x.fillText(p.meta.toUpperCase().split('').join(String.fromCharCode(8202)), 112, top - 140); // the label sits above however many lines the title takes
         if (this.ps.gl === gl) { upload(c, 1600, 1000); this.psKick(); }
       };
       if (document.fonts && document.fonts.load) Promise.all([document.fonts.load('600 112px "Bricolage Grotesque"'), document.fonts.load('600 30px Hanken Grotesk')]).then(draw, draw); else draw();
@@ -2223,6 +2246,15 @@ class Component extends DCLogic {
     const go = document.querySelector('#ps-stage .ps-chapter:not(.is-off):not(.is-above):not(.is-below) .ps-ch-go'); if (go) go.focus({ preventScroll: true });
   }
   // Chapter change: the target chapter slide rises from below (or drops from above) over everything, then the slider jumps to it.
+  // The last slide's button: on to the next chapter (or past the last one, to Journey).
+  psEndNext() {
+    const st = this.ps; if (!st) return;
+    const nx = PS_CHAPTERS.find((c) => c > st.slide);
+    if (st.full) this.psCloseFull();
+    if (nx === undefined) { this.goTo(null, 'journey'); return; }
+    this.psChapterJump(nx);
+    setTimeout(() => { const go = document.querySelector('#ps-stage .ps-chapter:not(.is-off):not(.is-above):not(.is-below) .ps-ch-go'); if (go) go.focus({ preventScroll: true }); }, 900);
+  }
   psChapterJump(to) {
     const st = this.ps; if (!st || st.chJump) return;
     const dur = st.reduce ? 320 : 820;
@@ -4147,14 +4179,19 @@ class Component extends DCLogic {
       psClass: 'ps' + (this.state.psGl ? ' is-gl' : ''),
       psItems: PS_PROJECTS.map((p, i) => ({
         title: p.title, meta: p.meta, alt: p.alt, n: String(i).padStart(2, '0'),
-        img: p.img || '', video: p.video || '', type: !!p.type,
+        img: p.img || '', video: p.video || '', type: !!p.type, typeStyle: p.bg ? 'background:' + p.bg + ';--tc:#F2F0EA' : '',
         vStyle: p.bright ? 'filter: brightness(' + p.bright + ')' : '',
         figCls: 'ps-box ps-fig' + (p.plain ? ' ps-plain' : '') + (p.scale ? ' ps-big' : '') + (i === this.state.psIdx ? ' is-on' : ''),
         figHidden: i === this.state.psIdx ? 'false' : 'true',
         go: (e) => { if (e && e.preventDefault) e.preventDefault(); this.psGo(i); }
       })),
-      psNum: String(this.state.psIdx - psDeckStart(this.state.psIdx)).padStart(2, '0'),
-      psTotal: PS_PROJECTS[this.state.psIdx].cover ? '' : ' of ' + String(psDeckEnd(this.state.psIdx) - psDeckStart(this.state.psIdx)).padStart(2, '0'),
+      psNum: PS_PROJECTS[this.state.psIdx].end ? '' : String(this.state.psIdx - psDeckStart(this.state.psIdx)).padStart(2, '0'),
+      psTotal: PS_PROJECTS[this.state.psIdx].cover || PS_PROJECTS[this.state.psIdx].end ? '' : ' of ' + String(PS_PROJECTS.slice(psDeckStart(this.state.psIdx) + 1, psDeckEnd(this.state.psIdx) + 1).filter((p) => !p.end).length).padStart(2, '0'),
+      psEnd: !!PS_PROJECTS[this.state.psIdx].end,
+      psEndCls: 'ps-end ps-up ' + ((this.state.psIdx + this.state.psPlay) % 2 ? 'ps-a' : 'ps-b'),
+      psNextLabel: PS_PROJECTS[this.state.psIdx].nextLabel || '',
+      psNextGo: (e) => { if (e && e.preventDefault) e.preventDefault(); this.psEndNext(); },
+      psContactGo: (e) => { if (e && e.preventDefault) e.preventDefault(); if (this.ps && this.ps.full) this.psCloseFull(); this.goTo(null, 'contact'); },
       psVid: !!PS_PROJECTS[this.state.psIdx].play,
       psVidLabel: 'Play the ' + PS_PROJECTS[this.state.psIdx].title + ' video',
       psVidGo: (e) => { if (e && e.preventDefault) e.preventDefault(); const p = PS_PROJECTS[this.state.psIdx]; if (p.play) this.showTkFull({ video: p.play, rate: p.playRate, sound: !!p.playSound, poster: p.img, alt: p.alt, title: p.title }); },
@@ -4191,7 +4228,7 @@ class Component extends DCLogic {
       psCloseTab: this.state.psFull ? '0' : '-1',
       psCloseFull: (e) => { if (e && e.preventDefault) e.preventDefault(); this.psCloseFull(); },
       psPanel: (() => { const q = PS_PROJECTS[this.state.psGl ? this.state.psPanelIdx : this.state.psIdx]; return q && q.panel ? 'background-color:' + q.panel : ''; })(),
-      psDots: (() => { const st0 = psDeckStart(this.state.psIdx), en = psDeckEnd(this.state.psIdx); return PS_PROJECTS.slice(st0, en + 1).map((p, k) => { const i = st0 + k; return { label: p.cover ? 'Introduction: ' + p.title : 'Slide ' + k + ' of ' + (en - st0) + ': ' + p.title, cur: i === this.state.psIdx ? 'true' : 'false', go: () => this.psGo(i) }; }); })(),
+      psDots: (() => { const st0 = psDeckStart(this.state.psIdx), en = psDeckEnd(this.state.psIdx); return PS_PROJECTS.slice(st0, en + 1).map((p, k) => { const i = st0 + k; return { label: p.cover ? 'Introduction: ' + p.title : p.end ? 'Up next: ' + p.title : 'Slide ' + k + ' of ' + (en - st0 - 1) + ': ' + p.title, cur: i === this.state.psIdx ? 'true' : 'false', go: () => this.psGo(i) }; }); })(),
       theme: this.state.theme,
       pol0: this.polClass(0),
       pol1: this.polClass(1),
