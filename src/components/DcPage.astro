@@ -92,7 +92,9 @@ document.addEventListener('click', function (e) {
     {shareImage && <meta property="og:image" content={absolute(shareImage)} />}
     {shareImage && shareAlt && <meta property="og:image:alt" content={shareAlt} />}
     <meta name="twitter:card" content={shareImage ? 'summary_large_image' : 'summary'} />
-    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="icon" href="/favicon.svg?v=2" type="image/svg+xml" />
+    <link rel="icon" href="/favicon-32.png?v=2" type="image/png" sizes="32x32" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png?v=2" />
     <Fragment set:html={page.head} />
     <style is:inline>
       html{background:#FFFFFF;color-scheme:light}
