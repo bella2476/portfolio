@@ -2324,6 +2324,7 @@ class Component extends DCLogic {
       ts.setAttribute('data-anim-ready', '');
       ['.tl-vis', '.tl-txt', '.tl-sum'].forEach((q) => copy.querySelectorAll(q).forEach((x, k) => { x.dataset.st = k ? 'down' : 'on'; }));
       copy.querySelectorAll('.tl-stop').forEach((x, k) => { x.dataset.st = k ? 'ahead' : 'cur'; });
+      if (window.matchMedia('(max-width: 600px)').matches) copy.querySelectorAll('.tl-stage>*').forEach((x) => { x.style.setProperty('--tl-vh', 'calc(56cqw / 1.5)'); x.style.setProperty('--tl-y', 'calc(var(--tl-vh) + 60px)'); }); // the phone layout's #jr-tl rules miss the copy (its ids are removed)
     } }
     copy.setAttribute('aria-hidden', 'true'); copy.setAttribute('inert', '');
     if (p.end !== 'journey' && window.matchMedia('(max-width: 860px)').matches) { copy.style.alignItems = 'flex-start'; copy.style.paddingTop = Math.round(H * 0.12) + 'px'; } // phones: the chapter's words near the top of the card, where the peek shows them
