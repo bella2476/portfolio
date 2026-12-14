@@ -2326,6 +2326,7 @@ class Component extends DCLogic {
       copy.querySelectorAll('.tl-stop').forEach((x, k) => { x.dataset.st = k ? 'ahead' : 'cur'; });
     } }
     copy.setAttribute('aria-hidden', 'true'); copy.setAttribute('inert', '');
+    if (p.end !== 'journey' && window.matchMedia('(max-width: 860px)').matches) { copy.style.alignItems = 'flex-start'; copy.style.paddingTop = Math.round(H * 0.12) + 'px'; } // phones: the chapter's words near the top of the card, where the peek shows them
     if (p.end === 'journey') { copy.style.paddingTop = '44px'; copy.style.margin = '0'; copy.style.maxWidth = 'none'; copy.style.background = 'var(--bg)'; }
     const peek = document.createElement('div'); peek.className = 'ps-peek'; peek.setAttribute('aria-hidden', 'true');
     const card = document.createElement('div'); card.className = 'ps-peek-card' + (p.end === 'journey' ? ' is-page' : '');
