@@ -302,9 +302,18 @@ html{scroll-snap-type:y proximity}
 .ps-wait>*{opacity:0}
 /* Cover slide: the project list sits in the visual panel and fades out as the first project glides in. */
 .ps-none{display:none!important}
-.ps-peek{position:absolute;inset:0;z-index:2;overflow:hidden;pointer-events:none}
+.ps-peek{position:absolute;inset:0;z-index:4;overflow:hidden;pointer-events:none}
+.ps-peek-label{position:absolute;margin:0;display:flex;flex-direction:column;gap:4px;opacity:0;transform:translateY(10px);transition:opacity .5s ease .7s,transform .6s cubic-bezier(.2,.7,.2,1) .7s}
+.ps-peek-label span{font-size:13px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.ps-peek-label b{font-size:16px;font-weight:600;color:var(--ink)}
+.ps-peek.is-in .ps-peek-label{opacity:1;transform:none}
 .ps-peek-card{position:absolute;transform-origin:0 0;transform:translateY(var(--rise)) rotate(-3deg) scale(var(--s));border-radius:calc(18px / var(--s));overflow:hidden;box-shadow:0 calc(30px / var(--s)) calc(70px / var(--s)) calc(-20px / var(--s)) rgba(20,23,43,.45);transition:transform 1s cubic-bezier(.2,.7,.2,1) .15s}
 .ps-peek.is-in .ps-peek-card{transform:rotate(-6deg) scale(var(--s))}
+.ps-peek-card{pointer-events:auto;cursor:pointer;outline:none}
+.ps-peek.is-ready .ps-peek-card{transition:transform .45s cubic-bezier(.2,.8,.2,1),box-shadow .45s ease}
+.ps-peek.is-ready .ps-peek-card:hover,.ps-peek.is-ready .ps-peek-card:focus-visible{transform:translateY(-28px) rotate(-4deg) scale(var(--s));box-shadow:0 calc(40px / var(--s)) calc(90px / var(--s)) calc(-20px / var(--s)) rgba(20,23,43,.55)}
+.ps-peek-card:focus-visible{outline:calc(3px / var(--s)) solid var(--accent);outline-offset:calc(4px / var(--s))}
+.ps-peek.is-ready .ps-peek-card:active{transform:translateY(-20px) rotate(-4deg) scale(calc(var(--s) * .98))}
 .ps-peek-card.is-page{background:var(--bg);border:calc(1px / var(--s)) solid var(--line)}
 .ps-peek-card>.ps-chapter{position:absolute;inset:0;transform:none;visibility:visible;opacity:1;transition:none}
 .ps-peek-card *{animation:none!important;transition:none!important}
@@ -1189,8 +1198,7 @@ html.ps-full .ps-close{display:flex;position:fixed;z-index:80;top:max(12px,env(s
             </dl>
           </div>
           <sc-if value="{{psEnd}}" hint-placeholder-val="{{ false }}"><div class="{{psEndCls}}" style="--d: .75s; --dur: .9s">
-            <button type="button" class="ps-end-next" onClick="{{psNextGo}}">{{psNextLabel}} <span aria-hidden="true">→</span></button>
-            <button type="button" class="ps-end-talk" onClick="{{psContactGo}}">Get in touch</button>
+            <button type="button" class="ps-end-next" onClick="{{psContactGo}}">Get in touch <span aria-hidden="true">→</span></button>
           </div></sc-if>
         </div>
         <button type="button" class="ps-close" aria-label="Close the case studies" tabindex="{{psCloseTab}}" onClick="{{psCloseFull}}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg></button>
@@ -1552,9 +1560,9 @@ const PS_PROJECTS = [
     stats: [],
     video: '/media/mobile-app-consolidation.mp4', alt: 'Separate Verizon Connect apps collapse into the single Spotlight app, then its screens appear on three phones', pos: [0.5, 0.5] },
   // The last slide of a chapter: tees up the next chapter and invites a conversation.
-  { end: 'chapter', title: 'Impact on team management', meta: 'Up next', label: 'Up next', alt: 'Up next: Impact on team management',
-    headline: 'Next, how I build and lead teams',
-    para: 'Curious to hear more about any of these projects? I’d love to walk you through the detail, so get in touch.',
+  { end: 'chapter', title: 'Impact on team management', meta: 'Up next', label: 'Let’s talk', alt: 'Up next: Impact on team management',
+    headline: 'Curious to hear more about any of these projects?',
+    para: 'I’d love to walk you through any of them in more detail, from the problem to what shipped. Get in touch and let’s chat.',
     nextLabel: 'Impact on team management', stats: [] },
   // Chapter 2: team leadership. Copy from the culture cards that used to sit below the slider.
   { cover: true, hand: 'team', title: 'Impact on team management', label: 'Team & culture', headline: 'Impact on team management',
@@ -1577,9 +1585,9 @@ const PS_PROJECTS = [
     headline: 'Set up global design sharing and design critiques',
     para: 'I’m a strong advocate of sharing work early and often, and of regular critiques to keep quality high across products. At Verizon Connect, I introduced local design critiques, which weren’t common practice at the time, and later established a monthly sharing process across the Dublin, Florence, Atlanta and Christchurch design teams to connect work across locations and reduce discrepancies across the product.',
     stats: [], img: '/media/team-global-sharing.webp?v=2', alt: 'The Experience team’s house tour board: rooms of project walls from Dublin and Florence, Atlanta and Christchurch, each pinned with its location and linked to the others', pos: [0, 0.5] },
-  { end: 'journey', title: 'My journey so far', meta: 'Up next', label: 'Up next', alt: 'Up next: My journey so far',
-    headline: 'Next, the journey that got me here',
-    para: 'Curious to hear more about how I lead and grow teams? I’d love to chat, so get in touch.',
+  { end: 'journey', title: 'My journey so far', meta: 'Up next', label: 'Let’s talk', alt: 'Up next: My journey so far',
+    headline: 'Curious to hear more about how I lead teams?',
+    para: 'I’d love to chat about how I build, grow and support teams, and the culture we create together. Get in touch and let’s talk.',
     nextLabel: 'See my journey', stats: [] }
 ];
 // Chapters: each chapter slide starts a group of slides. Sideways moves stay inside a chapter; up/down moves between chapters.
@@ -2311,8 +2319,18 @@ class Component extends DCLogic {
     const hw = host.clientWidth, hh = host.clientHeight, sc = (hw * 0.84) / W, shown = Math.min(H * sc * 0.7, hh * 0.66);
     card.style.setProperty('--s', sc.toFixed(4)); card.style.left = Math.round((hw - W * sc) / 2 + W * sc * 0.04) + 'px'; card.style.top = Math.round(hh - shown) + 'px';
     card.style.setProperty('--rise', Math.round(shown + 80) + 'px');
-    card.appendChild(copy); peek.appendChild(card); host.appendChild(peek);
+    card.appendChild(copy);
+    // The preview is the way on: it lifts on hover, and a click brings the next page up from the bottom.
+    card.setAttribute('role', 'button'); card.tabIndex = 0; card.setAttribute('aria-label', 'Up next: ' + p.title);
+    const go = (e) => { if (e) e.preventDefault(); this.psEndNext(); };
+    card.addEventListener('click', go); card.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') go(e); });
+    const lbl = document.createElement('p'); lbl.className = 'ps-peek-label'; lbl.setAttribute('aria-hidden', 'true');
+    lbl.innerHTML = '<span>Up next</span>';
+    lbl.style.left = card.style.left; lbl.style.top = Math.max(16, parseInt(card.style.top, 10) - 66) + 'px'; // above the card's left corner, clear of it as it lifts on hover
+    peek.appendChild(lbl); peek.appendChild(card); host.appendChild(peek);
+    peek.removeAttribute('aria-hidden');
     requestAnimationFrame(() => requestAnimationFrame(() => peek.classList.add('is-in')));
+    clearTimeout(this.psPeekT); this.psPeekT = setTimeout(() => peek.classList.add('is-ready'), 1300);
   }
   // The last slide's button: on to the next chapter (or past the last one, to Journey).
   psEndNext() {
