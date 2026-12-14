@@ -4199,8 +4199,7 @@ class Component extends DCLogic {
         title: clean(t && t.textContent),
         company: clean(logo && logo.alt),
         dates: clean(d && d.textContent),
-        points: Array.from(r.querySelectorAll('.role-pts li')).map((li) => clean(li.textContent)).filter(Boolean),
-        shipped: Array.from(r.querySelectorAll('.ship figcaption')).map((f) => clean(f.textContent)).filter((x) => x && x.charAt(0) !== '[')
+        points: Array.from(r.querySelectorAll('.role-pts li')).map((li) => clean(li.textContent)).filter(Boolean)
       };
     });
   }
@@ -4251,17 +4250,6 @@ class Component extends DCLogic {
           doc.setFillColor(...muted); doc.circle(M + 3, y - 3.2, 1.6, 'F');
           doc.text(lines, M + 16, y, { lineHeightFactor: 1.45 }); y += lines.length * 14.5 + 5;
         });
-        if (r.shipped.length) {
-          doc.setFontSize(9.5);
-          const lead = 'Shipped  ', lines = doc.splitTextToSize(lead + r.shipped.join(', '), CW - 16);
-          room(lines.length * 14 + 6); y += 2;
-          lines.forEach((ln, k) => {
-            let x = M + 16;
-            if (k === 0) { doc.setFont('Hanken', 'bold'); doc.setTextColor(...ink); doc.text('Shipped', x, y); x += doc.getTextWidth(lead); ln = ln.slice(lead.length); }
-            doc.setFont('Hanken', 'normal'); doc.setTextColor(...muted); doc.text(ln, x, y); y += 14;
-          });
-          y += 2;
-        }
         if (idx < roles.length - 1) { y += 12; room(12); rule(y); y += 26; }
       });
       // Footer on every page: the site, and the page count.
