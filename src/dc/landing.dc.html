@@ -447,6 +447,9 @@ html{scroll-snap-type:y proximity}
 html.ps-full .ps-dashes{display:flex !important;position:fixed;z-index:80;top:auto;bottom:max(14px,calc(6px + env(safe-area-inset-bottom)));left:50%;transform:translateX(-50%);margin:0;height:44px;padding:0 6px;gap:0;align-items:center;border-radius:22px;border:1px solid var(--line);background:color-mix(in srgb,var(--bg) 82%,transparent);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);box-shadow:0 10px 28px -14px var(--glass-shadow)} /* full view: pagination floats at the bottom of the screen */
 html.ps-full .ps-dash:first-child{display:none} /* the chapter page isn't part of the full view */
 html.ps-full .ps-dash{height:42px;padding:0 6px}
+html.ps-full #ps-stage .ps-dashes{background:var(--bg);-webkit-backdrop-filter:none;backdrop-filter:none;box-shadow:0 8px 24px -12px rgba(20,23,43,.35)} /* solid, so it reads over the Up next card too */
+html.ps-full #ps-stage .ps-dash span{background:color-mix(in srgb,var(--ink) 22%,var(--bg))}
+html.ps-full #ps-stage .ps-dash[aria-current="true"] span{background:var(--ink)}
 html.ps-full .a2-header{visibility:hidden;opacity:0;pointer-events:none}
 html.ps-full #ps-stage{position:fixed;inset:0;top:0;height:auto;z-index:70;display:flex;flex-direction:column;overflow-x:hidden;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;border:0}
 html.ps-full #ps-stage>.ps-chapter{display:none}
