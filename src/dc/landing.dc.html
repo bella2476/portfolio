@@ -4187,7 +4187,7 @@ class Component extends DCLogic {
     return this.pdfLib;
   }
   cvRoles() {
-    const clean = (t) => String(t || '').replace(/[–—]/g, '-').replace(/[‘’]/g, "'").replace(/[“”]/g, '"').replace(/\s+/g, ' ').trim();
+    const clean = (t) => String(t || '').replace(/\s+/g, ' ').trim(); // the embedded fonts carry curly quotes and dashes
     return Array.from(document.querySelectorAll('#journey details.role')).map((r) => {
       const logo = r.querySelector('.role-logo');
       const t = r.querySelector('.role-title');
@@ -4207,35 +4207,67 @@ class Component extends DCLogic {
     let label = 'Download CV';
     try {
       const JsPDF = await this.loadPdfLib();
+      // The site's look: Bricolage Grotesque headings, Hanken Grotesk text, ink and muted greys, and the name in Bella's handwriting.
+      const b64 = (buf) => { const u = new Uint8Array(buf); let s = ''; for (let k = 0; k < u.length; k += 0x8000) s += String.fromCharCode.apply(null, u.subarray(k, k + 0x8000)); return btoa(s); };
+      const FONTS = [['HankenGrotesk-Regular.ttf', 'Hanken', 'normal'], ['HankenGrotesk-SemiBold.ttf', 'Hanken', 'bold'], ['BricolageGrotesque-SemiBold.ttf', 'Bricolage', 'bold']];
+      const [fontData, nameImg] = await Promise.all([
+        Promise.all(FONTS.map(([f]) => fetch('/fonts/cv/' + f).then((r) => { if (!r.ok) throw new Error('font'); return r.arrayBuffer(); }))),
+        fetch('/media/cv-name.png').then((r) => r.blob()).then((bl) => new Promise((res) => { const fr = new FileReader(); fr.onload = () => res(fr.result); fr.readAsDataURL(bl); })).catch(() => null)
+      ]);
       const doc = new JsPDF({ unit: 'pt', format: 'a4' });
-      const W = doc.internal.pageSize.getWidth(), H = doc.internal.pageSize.getHeight(), M = 56, CW = W - M * 2;
+      FONTS.forEach(([f, fam, st], k) => { doc.addFileToVFS(f, b64(fontData[k])); doc.addFont(f, fam, st); });
+      const W = doc.internal.pageSize.getWidth(), H = doc.internal.pageSize.getHeight(), M = 56, CW = W - M * 2, FOOT = 40;
+      const ink = [20, 23, 43], muted = [90, 94, 114], line = [227, 228, 234];
       let y = M;
-      const room = (h) => { if (y + h > H - M) { doc.addPage(); y = M; } };
-      const ink = [20, 23, 43], muted = [90, 94, 114], accent = [185, 70, 31];
-      doc.setFont('helvetica', 'bold'); doc.setFontSize(24); doc.setTextColor(...ink); doc.text('Bella Morehead', M, y + 6); y += 26;
-      doc.setFont('helvetica', 'normal'); doc.setFontSize(10.5); doc.setTextColor(...muted); doc.text('isabellamorehead@gmail.com', M, y); y += 26;
-      doc.setDrawColor(227, 228, 234); doc.line(M, y, W - M, y); y += 26;
-      doc.setFont('helvetica', 'bold'); doc.setFontSize(10); doc.setTextColor(...accent); doc.text('EXPERIENCE', M, y); y += 22;
+      const room = (h) => { if (y + h > H - M - FOOT / 2) { doc.addPage(); y = M; } };
+      const label = (t, x, yy) => { doc.setFont('Hanken', 'bold'); doc.setFontSize(8.5); doc.setTextColor(...muted); doc.text(t.toUpperCase(), x, yy, { charSpace: 1.1 }); };
+      const rule = (yy) => { doc.setDrawColor(...line); doc.setLineWidth(0.75); doc.line(M, yy, W - M, yy); };
+      // Header: the handwritten name, then the line from the intro and how to reach her.
+      if (nameImg) { const nw = 300, nh = nw * 266 / 2400; doc.addImage(nameImg, 'PNG', M - 3, y - 6, nw, nh, 'cv-name', 'FAST'); y += nh + 4; }
+      else { doc.setFont('Bricolage', 'bold'); doc.setFontSize(28); doc.setTextColor(...ink); doc.text('Bella Morehead', M, y + 20); y += 34; }
+      label('Product design leader  ·  London', M, y); y += 18;
+      doc.setFont('Hanken', 'normal'); doc.setFontSize(10); doc.setTextColor(...ink);
+      const mail = 'isabellamorehead@gmail.com', site = 'isabellamorehead.com', sep = '   ·   ';
+      doc.textWithLink(mail, M, y, { url: 'mailto:' + mail });
+      const sx = M + doc.getTextWidth(mail + sep); doc.setTextColor(...muted); doc.text(sep.trim(), M + doc.getTextWidth(mail) + doc.getTextWidth(sep) / 2 - doc.getTextWidth('·') / 2, y);
+      doc.setTextColor(...ink); doc.textWithLink(site, sx, y, { url: 'https://' + site });
+      y += 24; rule(y); y += 30;
+      label('Experience', M, y); y += 24;
       const roles = this.cvRoles();
       roles.forEach((r, idx) => {
-        room(60);
-        doc.setFont('helvetica', 'bold'); doc.setFontSize(13); doc.setTextColor(...ink); doc.text(r.title, M, y);
-        doc.setFont('helvetica', 'normal'); doc.setFontSize(10); doc.setTextColor(...muted); doc.text(r.dates, W - M, y, { align: 'right' }); y += 16;
-        doc.setFont('helvetica', 'bold'); doc.setFontSize(10.5); doc.setTextColor(...muted); doc.text(r.company, M, y); y += 16;
-        r.points.forEach((p) => {
-          doc.setFont('helvetica', 'normal'); doc.setFontSize(10.5); doc.setTextColor(...ink);
-          const lines = doc.splitTextToSize(p, CW - 14);
-          room(lines.length * 14 + 4);
-          doc.text('•', M + 2, y); doc.text(lines, M + 14, y); y += lines.length * 14 + 4;
+        room(64);
+        doc.setFont('Bricolage', 'bold'); doc.setFontSize(14); doc.setTextColor(...ink);
+        const tl = doc.splitTextToSize(r.title, CW - 130); doc.text(tl, M, y);
+        doc.setFont('Hanken', 'normal'); doc.setFontSize(9.5); doc.setTextColor(...muted); doc.text(r.dates, W - M, y, { align: 'right' });
+        y += (tl.length - 1) * 17 + 16;
+        doc.setFont('Hanken', 'bold'); doc.setFontSize(10.5); doc.setTextColor(...muted); doc.text(r.company, M, y); y += 18;
+        r.points.forEach((pt) => {
+          doc.setFont('Hanken', 'normal'); doc.setFontSize(10); doc.setTextColor(...ink);
+          const lines = doc.splitTextToSize(pt, CW - 16);
+          room(lines.length * 14.5 + 5);
+          doc.setFillColor(...muted); doc.circle(M + 3, y - 3.2, 1.6, 'F');
+          doc.text(lines, M + 16, y, { lineHeightFactor: 1.45 }); y += lines.length * 14.5 + 5;
         });
         if (r.shipped.length) {
-          doc.setFont('helvetica', 'italic'); doc.setFontSize(10); doc.setTextColor(...muted);
-          const lines = doc.splitTextToSize('Shipped: ' + r.shipped.join(', '), CW - 14);
-          room(lines.length * 14 + 4);
-          doc.text(lines, M + 14, y + 2); y += lines.length * 14 + 6;
+          doc.setFontSize(9.5);
+          const lead = 'Shipped  ', lines = doc.splitTextToSize(lead + r.shipped.join(', '), CW - 16);
+          room(lines.length * 14 + 6); y += 2;
+          lines.forEach((ln, k) => {
+            let x = M + 16;
+            if (k === 0) { doc.setFont('Hanken', 'bold'); doc.setTextColor(...ink); doc.text('Shipped', x, y); x += doc.getTextWidth(lead); ln = ln.slice(lead.length); }
+            doc.setFont('Hanken', 'normal'); doc.setTextColor(...muted); doc.text(ln, x, y); y += 14;
+          });
+          y += 2;
         }
-        if (idx < roles.length - 1) { y += 10; room(10); doc.setDrawColor(227, 228, 234); doc.line(M, y, W - M, y); y += 22; }
+        if (idx < roles.length - 1) { y += 12; room(12); rule(y); y += 26; }
       });
+      // Footer on every page: the site, and the page count.
+      const n = doc.getNumberOfPages();
+      for (let k = 1; k <= n; k++) {
+        doc.setPage(k); doc.setFont('Hanken', 'normal'); doc.setFontSize(8.5); doc.setTextColor(...muted);
+        doc.textWithLink(site, M, H - FOOT, { url: 'https://' + site });
+        doc.text(k + ' / ' + n, W - M, H - FOOT, { align: 'right' });
+      }
       const name = 'Bella-Morehead-CV.pdf';
       let dl = this.dl;
       if (dl === undefined && window.claude && window.claude.use) { try { dl = this.dl = await window.claude.use('downloads'); } catch (err) { dl = null; } }
