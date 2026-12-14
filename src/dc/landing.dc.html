@@ -4214,7 +4214,7 @@ class Component extends DCLogic {
       const FONTS = [['HankenGrotesk-Regular.ttf', 'Hanken', 'normal'], ['HankenGrotesk-SemiBold.ttf', 'Hanken', 'bold'], ['BricolageGrotesque-SemiBold.ttf', 'Bricolage', 'bold']];
       const [fontData, nameImg] = await Promise.all([
         Promise.all(FONTS.map(([f]) => fetch('/fonts/cv/' + f).then((r) => { if (!r.ok) throw new Error('font'); return r.arrayBuffer(); }))),
-        fetch('/media/cv-name.png').then((r) => r.blob()).then((bl) => new Promise((res) => { const fr = new FileReader(); fr.onload = () => res(fr.result); fr.readAsDataURL(bl); })).catch(() => null)
+        fetch('/media/cv-name.png?v=2').then((r) => r.blob()).then((bl) => new Promise((res) => { const fr = new FileReader(); fr.onload = () => res(fr.result); fr.readAsDataURL(bl); })).catch(() => null)
       ]);
       const doc = new JsPDF({ unit: 'pt', format: 'a4' });
       FONTS.forEach(([f, fam, st], k) => { doc.addFileToVFS(f, b64(fontData[k])); doc.addFont(f, fam, st); });
