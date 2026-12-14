@@ -2861,8 +2861,18 @@ class Component extends DCLogic {
       w.addEventListener('touchend', () => this.mpEnd(), { passive: true });
       w.addEventListener('touchcancel', () => this.mpEnd(), { passive: true });
     };
+    // Tinkering scrolls freely at the reader's own pace, from its heading down to its resting place above Contact.
+    const inTk = (dir) => {
+      const th = document.getElementById('tinkering-h'), f = this.ctFreezeY ? this.ctFreezeY() : null; if (!th || f == null) return false;
+      const a = Math.round(th.getBoundingClientRect().top + window.scrollY - SEC_SNAP), y = window.scrollY;
+      if (f - a < 40 || y < a - 2 || y > f + 2) return false;
+      const ok = dir > 0 ? y < f - 2 : y > a + 2; if (ok) mp.tkTop = a; return ok;
+    };
+    // a flick's momentum never carries the page up out of Tinkering into Journey: it stops at the heading
+    window.addEventListener('scroll', () => { if (mp.tkTop != null && window.scrollY < mp.tkTop - 1) { window.scrollTo({ top: mp.tkTop, behavior: 'auto' }); mp.tkTop = null; } }, { passive: true });
     this.mpStart = (e) => {
       if (!mp.on || !e.touches || e.touches.length !== 1) { mp.g = null; return; }
+      mp.tkTop = null;
       const t = e.touches[0]; mp.g = { x: t.clientX, y: t.clientY, t0: performance.now(), axis: '', mine: false, done: false, dy: 0, el: e.target };
     };
     this.mpMove = (e) => {
@@ -2878,7 +2888,7 @@ class Component extends DCLogic {
       const t = e.touches[0], dx = g.x - t.clientX, dy = g.y - t.clientY; g.dy = dy;
       if (!g.mine && g.axis !== 'native') { // first move: the page takes the gesture unless the finger is on something that scrolls itself
         const ax = Math.abs(dx) > Math.abs(dy) ? 'x' : 'y', dir = Math.sign(ax === 'x' ? dx : dy);
-        if (dir && ownScroll(g.el, ax, dir)) g.axis = 'native'; else g.mine = true;
+        if (dir && (ownScroll(g.el, ax, dir) || (ax === 'y' && inTk(dir)))) g.axis = 'native'; else g.mine = true;
       }
       if (g.axis === 'native') return;
       if (e.cancelable) e.preventDefault(); // the page itself never scrolls under the finger
