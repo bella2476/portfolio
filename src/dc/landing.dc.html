@@ -450,6 +450,8 @@ html.ps-full .ps-dash{height:42px;padding:0 6px}
 html.ps-full .a2-header{visibility:hidden;opacity:0;pointer-events:none}
 html.ps-full #ps-stage{position:fixed;inset:0;top:0;height:auto;z-index:70;display:flex;flex-direction:column;overflow-x:hidden;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;border:0}
 html.ps-full #ps-stage>.ps-chapter{display:none}
+html.ps-full #ps-stage.is-end>.ps-text{order:1;min-height:0;padding-top:calc(76px + env(safe-area-inset-top));padding-bottom:12px} /* Up next: the invitation to talk first, the next page peeking below it */
+html.ps-full #ps-stage.is-end>.ps-visual{order:2;margin-bottom:calc(76px + env(safe-area-inset-bottom))}
 html.ps-full #ps-stage>.ps-visual{flex:none;height:min(46svh,420px);min-height:0}
 html.ps-full #ps-stage>.ps-text{flex:none;min-height:calc(100svh - min(46svh,420px));justify-content:flex-start;padding:24px var(--gut) calc(84px + env(safe-area-inset-bottom))} /* the last line clears the floating pagination */
 html.ps-full #ps-stage .ps-box{inset:calc(64px + env(safe-area-inset-top)) var(--gut) 16px} /* room for the close button */
@@ -4338,7 +4340,7 @@ class Component extends DCLogic {
       psLabel: PS_PROJECTS[this.state.psIdx].label,
       psTitle: PS_PROJECTS[this.state.psIdx].headline,
       psWords: PS_PROJECTS[this.state.psIdx].headline.split(' ').map((w, i) => ({ w, style: '--i: ' + i })),
-      psStageCls: 'ps-stage' + (PS_PROJECTS[this.state.psIdx].cover ? ' is-chapter' : ''),
+      psStageCls: 'ps-stage' + (PS_PROJECTS[this.state.psIdx].cover ? ' is-chapter' : '') + (PS_PROJECTS[this.state.psIdx].end ? ' is-end' : ''),
       // Chapter slides: on screen when current (or rising in); off to the left within their own chapter, above or below otherwise.
       psChapters: PS_CHAPTERS.map((ci) => {
         const c = PS_PROJECTS[ci], cur = this.state.psIdx, enter = this.state.psEnter;
