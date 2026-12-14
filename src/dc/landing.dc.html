@@ -302,6 +302,13 @@ html{scroll-snap-type:y proximity}
 .ps-wait>*{opacity:0}
 /* Cover slide: the project list sits in the visual panel and fades out as the first project glides in. */
 .ps-none{display:none!important}
+.ps-peek{position:absolute;inset:0;z-index:2;overflow:hidden;pointer-events:none}
+.ps-peek-card{position:absolute;transform-origin:0 0;transform:translateY(var(--rise)) rotate(-3deg) scale(var(--s));border-radius:calc(18px / var(--s));overflow:hidden;box-shadow:0 calc(30px / var(--s)) calc(70px / var(--s)) calc(-20px / var(--s)) rgba(20,23,43,.45);transition:transform 1s cubic-bezier(.2,.7,.2,1) .15s}
+.ps-peek.is-in .ps-peek-card{transform:rotate(-6deg) scale(var(--s))}
+.ps-peek-card.is-page{background:var(--bg);border:calc(1px / var(--s)) solid var(--line)}
+.ps-peek-card>.ps-chapter{position:absolute;inset:0;transform:none;visibility:visible;opacity:1;transition:none}
+.ps-peek-card *{animation:none!important;transition:none!important}
+@media (prefers-reduced-motion: reduce){.ps-peek-card{transition:none}}
 .ps-nav{all:unset;box-sizing:border-box;position:absolute;top:0;bottom:0;z-index:5;width:min(160px,max(72px,calc((100vw - 1200px) / 2)));display:flex;align-items:center;cursor:pointer;--edge:max(6px,calc(clamp(32px,4vw,64px) / 2 - 24px))} /* hover either edge of the page */
 .ps-nav.prev{left:0;justify-content:flex-start;padding-left:var(--edge)}
 .ps-nav.next{right:0;justify-content:flex-end;padding-right:var(--edge)}
@@ -1545,7 +1552,7 @@ const PS_PROJECTS = [
     stats: [],
     video: '/media/mobile-app-consolidation.mp4', alt: 'Separate Verizon Connect apps collapse into the single Spotlight app, then its screens appear on three phones', pos: [0.5, 0.5] },
   // The last slide of a chapter: tees up the next chapter and invites a conversation.
-  { end: 'chapter', type: true, bg: '#505CAB', title: 'Impact on team management', meta: 'Up next', label: 'Up next', alt: 'Up next: Impact on team management',
+  { end: 'chapter', title: 'Impact on team management', meta: 'Up next', label: 'Up next', alt: 'Up next: Impact on team management',
     headline: 'Next, how I build and lead teams',
     para: 'Curious to hear more about any of these projects? I’d love to walk you through the detail, so get in touch.',
     nextLabel: 'Impact on team management', stats: [] },
@@ -1570,7 +1577,7 @@ const PS_PROJECTS = [
     headline: 'Set up global design sharing and design critiques',
     para: 'I’m a strong advocate of sharing work early and often, and of regular critiques to keep quality high across products. At Verizon Connect, I introduced local design critiques, which weren’t common practice at the time, and later established a monthly sharing process across the Dublin, Florence, Atlanta and Christchurch design teams to connect work across locations and reduce discrepancies across the product.',
     stats: [], img: '/media/team-global-sharing.webp?v=2', alt: 'The Experience team’s house tour board: rooms of project walls from Dublin and Florence, Atlanta and Christchurch, each pinned with its location and linked to the others', pos: [0, 0.5] },
-  { end: 'journey', type: true, title: 'My journey so far', meta: 'Up next', label: 'Up next', alt: 'Up next: My journey so far',
+  { end: 'journey', title: 'My journey so far', meta: 'Up next', label: 'Up next', alt: 'Up next: My journey so far',
     headline: 'Next, the journey that got me here',
     para: 'Curious to hear more about how I lead and grow teams? I’d love to chat, so get in touch.',
     nextLabel: 'See my journey', stats: [] }
@@ -1734,6 +1741,7 @@ class Component extends DCLogic {
   // The canvas runtime doesn't pass the previous state here, so the last open project is tracked by hand.
   componentDidUpdate() {
     this.lazyVids();
+    this.psPeekSync();
     this.ldInkSync();
     { // The ink behind the nav takes the incoming chapter's colour: at once for one dropping from above, and only once it has
       // landed for one rising from below (no band of the new colour above the old chapter).
@@ -1973,7 +1981,7 @@ class Component extends DCLogic {
     gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, true); // see-through images (e.g. the competency sheets) stay see-through
     st.gl = gl; st.canvas = canvas; st.u = u; st.count = idx.length;
     canvas.addEventListener('webglcontextlost', (e) => { e.preventDefault(); st.gl = null; this.setState({ psGl: false }); });
-    st.tex = PS_PROJECTS.map((p) => (p.cover ? null : this.psTexture(p)));
+    st.tex = PS_PROJECTS.map((p) => (p.cover || p.end ? null : this.psTexture(p)));
     this.setState({ psGl: true });
   }
   psTexture(p) {
@@ -2270,6 +2278,42 @@ class Component extends DCLogic {
     const go = document.querySelector('#ps-stage .ps-chapter:not(.is-off):not(.is-above):not(.is-below) .ps-ch-go'); if (go) go.focus({ preventScroll: true });
   }
   // Chapter change: the target chapter slide rises from below (or drops from above) over everything, then the slider jumps to it.
+  // The "Up next" slides: a copy of the page that comes next peeks up at an angle from the bottom of the picture side.
+  psPeekSync() {
+    const host = document.querySelector('#projects .ps-visual'); if (!host) return;
+    const p = PS_PROJECTS[this.state.psIdx], key = p && p.end ? this.state.psIdx + ':' + this.state.psPlay : '';
+    if (key === this.psPeekKey) return; this.psPeekKey = key;
+    const old = host.querySelector('.ps-peek'); if (old) old.remove();
+    if (!key) return;
+    let src = null;
+    if (p.end === 'journey') src = document.getElementById('journey');
+    else { const nx = PS_CHAPTERS.find((c) => c > this.state.psIdx); const k = PS_CHAPTERS.indexOf(nx); src = document.querySelectorAll('#ps-stage > .ps-chapter')[k]; }
+    const stage = document.getElementById('ps-stage'); if (!src || !stage) return;
+    const W = stage.clientWidth, H = stage.clientHeight;
+    const copy = src.cloneNode(true);
+    copy.removeAttribute('id'); copy.querySelectorAll('[id]').forEach((n) => n.removeAttribute('id'));
+    copy.querySelectorAll('video,iframe').forEach((n) => n.remove());
+    copy.classList.remove('is-off', 'is-above', 'is-below', 'is-rising', 'is-top');
+    copy.querySelectorAll('.ps-ch-wait').forEach((n) => n.classList.remove('ps-ch-wait'));
+    copy.querySelectorAll('.hand-h').forEach((n) => n.classList.add('is-in', 'is-still'));
+    if (copy.classList.contains('sec-rv')) copy.classList.add('is-in'); // Journey: shown as it sits once revealed
+    if (p.end === 'journey') { const tl = copy.querySelector('.tl'), li = copy.querySelector('ol.roles'); if (tl && li && tl.classList.contains('jr-off') && li.classList.contains('jr-off')) tl.classList.remove('jr-off'); } // its timeline, as it opens
+    { const ts = copy.querySelector('.tl-stage'); if (ts) { // the timeline as it first opens: the first role on, the rest waiting
+      ts.setAttribute('data-anim-ready', '');
+      ['.tl-vis', '.tl-txt', '.tl-sum'].forEach((q) => copy.querySelectorAll(q).forEach((x, k) => { x.dataset.st = k ? 'down' : 'on'; }));
+      copy.querySelectorAll('.tl-stop').forEach((x, k) => { x.dataset.st = k ? 'ahead' : 'cur'; });
+    } }
+    copy.setAttribute('aria-hidden', 'true'); copy.setAttribute('inert', '');
+    if (p.end === 'journey') { copy.style.paddingTop = '72px'; copy.style.margin = '0'; copy.style.maxWidth = 'none'; copy.style.background = 'var(--bg)'; }
+    const peek = document.createElement('div'); peek.className = 'ps-peek'; peek.setAttribute('aria-hidden', 'true');
+    const card = document.createElement('div'); card.className = 'ps-peek-card' + (p.end === 'journey' ? ' is-page' : '');
+    card.style.width = W + 'px'; card.style.height = H + 'px';
+    const hw = host.clientWidth, hh = host.clientHeight, sc = (hw * 0.84) / W, shown = Math.min(H * sc * 0.7, hh * 0.66);
+    card.style.setProperty('--s', sc.toFixed(4)); card.style.left = Math.round((hw - W * sc) / 2 + W * sc * 0.04) + 'px'; card.style.top = Math.round(hh - shown) + 'px';
+    card.style.setProperty('--rise', Math.round(shown + 80) + 'px');
+    card.appendChild(copy); peek.appendChild(card); host.appendChild(peek);
+    requestAnimationFrame(() => requestAnimationFrame(() => peek.classList.add('is-in')));
+  }
   // The last slide's button: on to the next chapter (or past the last one, to Journey).
   psEndNext() {
     const st = this.ps; if (!st) return;
@@ -4281,7 +4325,7 @@ class Component extends DCLogic {
       psKey: (e) => this.psKey(e),
       psCloseTab: this.state.psFull ? '0' : '-1',
       psCloseFull: (e) => { if (e && e.preventDefault) e.preventDefault(); this.psCloseFull(); },
-      psPanel: (() => { const q = PS_PROJECTS[this.state.psGl ? this.state.psPanelIdx : this.state.psIdx]; return q && q.panel ? 'background-color:' + q.panel : ''; })(),
+      psPanel: (() => { if (PS_PROJECTS[this.state.psIdx].end) return 'background-color:var(--bg)'; const q = PS_PROJECTS[this.state.psGl ? this.state.psPanelIdx : this.state.psIdx]; return q && q.panel ? 'background-color:' + q.panel : ''; })(),
       psDots: (() => { const st0 = psDeckStart(this.state.psIdx), en = psDeckEnd(this.state.psIdx); return PS_PROJECTS.slice(st0, en + 1).map((p, k) => { const i = st0 + k; return { label: p.cover ? 'Introduction: ' + p.title : p.end ? 'Up next: ' + p.title : 'Slide ' + k + ' of ' + (en - st0 - 1) + ': ' + p.title, cur: i === this.state.psIdx ? 'true' : 'false', go: () => this.psGo(i) }; }); })(),
       theme: this.state.theme,
       pol0: this.polClass(0),
