@@ -302,9 +302,9 @@ html{scroll-snap-type:y proximity}
 .ps-wait>*{opacity:0}
 /* Cover slide: the project list sits in the visual panel and fades out as the first project glides in. */
 .ps-none{display:none!important}
-.ps-nav{all:unset;box-sizing:border-box;position:absolute;top:0;bottom:0;z-index:4;width:22%;max-width:180px;display:flex;align-items:center;cursor:pointer}
-.ps-nav.prev{left:0;justify-content:flex-start;padding-left:max(6px,calc(var(--pad) / 2 - 24px))}
-.ps-nav.next{right:0;justify-content:flex-end;padding-right:max(6px,calc(var(--pad) / 2 - 24px))}
+.ps-nav{all:unset;box-sizing:border-box;position:absolute;top:0;bottom:0;z-index:5;width:min(160px,max(72px,calc((100vw - 1200px) / 2)));display:flex;align-items:center;cursor:pointer;--edge:max(6px,calc(clamp(32px,4vw,64px) / 2 - 24px))} /* hover either edge of the page */
+.ps-nav.prev{left:0;justify-content:flex-start;padding-left:var(--edge)}
+.ps-nav.next{right:0;justify-content:flex-end;padding-right:var(--edge)}
 .ps-arrow{display:inline-flex;align-items:center;justify-content:center;width:48px;height:48px;border-radius:999px;border:1px solid var(--line);background:var(--bg);color:var(--ink);box-shadow:0 8px 24px -10px rgba(0,0,0,.35);opacity:0;scale:.9;transition:opacity .2s ease,scale .2s ease,border-color .2s ease}
 .ps-nav:hover .ps-arrow,.ps-nav:focus-visible .ps-arrow{opacity:1;scale:1}
 .ps-nav:hover .ps-arrow{border-color:var(--muted)}
@@ -1187,6 +1187,8 @@ html.ps-full .ps-close{display:flex;position:fixed;z-index:80;top:max(12px,env(s
           </div></sc-if>
         </div>
         <button type="button" class="ps-close" aria-label="Close the case studies" tabindex="{{psCloseTab}}" onClick="{{psCloseFull}}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg></button>
+        <sc-if value="{{psPrevOn}}" hint-placeholder-val="{{ false }}"><button type="button" class="ps-nav prev" aria-label="Previous slide" onClick="{{psPrev}}"><span class="ps-arrow"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"></path></svg></span></button></sc-if>
+        <sc-if value="{{psNextOn}}" hint-placeholder-val="{{ false }}"><button type="button" class="ps-nav next" aria-label="Next slide" onClick="{{psNext}}"><span class="ps-arrow"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18l6-6-6-6"></path></svg></span></button></sc-if>
         <div class="ps-dashes" role="group" aria-label="Projects">
           <sc-for list="{{psDots}}" as="d" hint-placeholder-count="5"><button type="button" class="ps-dash" aria-label="{{d.label}}" aria-current="{{d.cur}}" onClick="{{d.go}}"><span></span></button></sc-for>
         </div>
@@ -1200,8 +1202,6 @@ html.ps-full .ps-close{display:flex;position:fixed;z-index:80;top:max(12px,env(s
           </sc-for>
           <!-- Cover slide: right-hand panel left empty for now (Bella will add something here). -->
           <div class="ps-box" id="ps-hit" aria-hidden="true"></div>
-          <sc-if value="{{psPrevOn}}" hint-placeholder-val="{{ false }}"><button type="button" class="ps-nav prev" aria-label="Previous slide" onClick="{{psPrev}}"><span class="ps-arrow"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"></path></svg></span></button></sc-if>
-          <sc-if value="{{psNextOn}}" hint-placeholder-val="{{ false }}"><button type="button" class="ps-nav next" aria-label="Next slide" onClick="{{psNext}}"><span class="ps-arrow"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18l6-6-6-6"></path></svg></span></button></sc-if>
           <sc-if value="{{psVid}}" hint-placeholder-val="{{ false }}"><button type="button" class="ps-box ps-vidbtn" aria-label="{{psVidLabel}}" onClick="{{psVidGo}}"><span class="ps-vidplay" aria-hidden="true"><svg width="26" height="26" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.5v13l11-6.5z"></path></svg></span><span class="ps-vidtxt" aria-hidden="true">Play video</span></button></sc-if>
         </div>
       </div>
@@ -4237,7 +4237,7 @@ class Component extends DCLogic {
       psNum: PS_PROJECTS[this.state.psIdx].end ? '' : String(this.state.psIdx - psDeckStart(this.state.psIdx)).padStart(2, '0'),
       psTotal: PS_PROJECTS[this.state.psIdx].cover || PS_PROJECTS[this.state.psIdx].end ? '' : ' of ' + String(PS_PROJECTS.slice(psDeckStart(this.state.psIdx) + 1, psDeckEnd(this.state.psIdx) + 1).filter((p) => !p.end).length).padStart(2, '0'),
       psEnd: !!PS_PROJECTS[this.state.psIdx].end,
-      // Desktop: arrows show when hovering the left or right edge of the picture.
+      // Desktop: arrows show when hovering the left or right edge of the page.
       psPrevOn: !PS_PROJECTS[this.state.psIdx].cover,
       psNextOn: !PS_PROJECTS[this.state.psIdx].cover && this.state.psIdx < psDeckEnd(this.state.psIdx),
       psPrev: (e) => { if (e && e.preventDefault) e.preventDefault(); const i = this.ps ? this.ps.slide : this.state.psIdx; if (i > psDeckStart(i)) this.psGo(i - 1); },
