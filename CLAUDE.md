@@ -38,3 +38,6 @@ in sync; make all content and design changes here.
 - Responsive: mobile-first CSS; follow the breakpoints already in each page's CSS.
 - Copy: Bella's own voice; first person, friendly, concise. Don't invent metrics or outcomes.
   Leave a `TODO:` for Bella to fill in.
+
+### CV download
+- "Download CV" links the ready-made `public/Bella-Morehead-CV.pdf`. It was built from the Journey section by `downloadCv()` in `landing.dc.html`, which uses the fonts in `public/fonts/cv` and `public/media/cv-name.png`. After Journey changes, rebuild the PDF on the dev server, replace the file and bump `?v=` on the link.
