@@ -451,7 +451,7 @@ html.ps-full .a2-header{visibility:hidden;opacity:0;pointer-events:none}
 html.ps-full #ps-stage{position:fixed;inset:0;top:0;height:auto;z-index:70;display:flex;flex-direction:column;overflow-x:hidden;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;border:0}
 html.ps-full #ps-stage>.ps-chapter{display:none}
 html.ps-full #ps-stage.is-end>.ps-text{order:1;min-height:0;padding-top:calc(76px + env(safe-area-inset-top));padding-bottom:12px} /* Up next: the invitation to talk first, the next page peeking below it */
-html.ps-full #ps-stage.is-end>.ps-visual{order:2;margin-bottom:calc(76px + env(safe-area-inset-bottom))}
+html.ps-full #ps-stage.is-end>.ps-visual{order:2;min-height:calc(90vw + 72px);margin-bottom:calc(76px + env(safe-area-inset-bottom))}
 html.ps-full #ps-stage>.ps-visual{flex:none;height:min(46svh,420px);min-height:0}
 html.ps-full #ps-stage>.ps-text{flex:none;min-height:calc(100svh - min(46svh,420px));justify-content:flex-start;padding:24px var(--gut) calc(84px + env(safe-area-inset-bottom))} /* the last line clears the floating pagination */
 html.ps-full #ps-stage .ps-box{inset:calc(64px + env(safe-area-inset-top)) var(--gut) 16px} /* room for the close button */
@@ -2302,7 +2302,8 @@ class Component extends DCLogic {
     if (p.end === 'journey') src = document.getElementById('journey');
     else { const nx = PS_CHAPTERS.find((c) => c > this.state.psIdx); const k = PS_CHAPTERS.indexOf(nx); src = document.querySelectorAll('#ps-stage > .ps-chapter')[k]; }
     const stage = document.getElementById('ps-stage'); if (!src || !stage) return;
-    const W = stage.clientWidth, H = stage.clientHeight;
+    const narrow = window.matchMedia('(max-width: 860px)').matches;
+    const W = stage.clientWidth, H = narrow ? Math.round(stage.clientWidth * 1.08) : stage.clientHeight; // phones: a squarer card, so the whole slide (title included) reads in the peek
     const copy = src.cloneNode(true);
     copy.removeAttribute('id'); copy.querySelectorAll('[id]').forEach((n) => n.removeAttribute('id'));
     copy.querySelectorAll('video,iframe').forEach((n) => n.remove());
@@ -2321,7 +2322,7 @@ class Component extends DCLogic {
     const peek = document.createElement('div'); peek.className = 'ps-peek'; peek.setAttribute('aria-hidden', 'true');
     const card = document.createElement('div'); card.className = 'ps-peek-card' + (p.end === 'journey' ? ' is-page' : '');
     card.style.width = W + 'px'; card.style.height = H + 'px';
-    const hw = host.clientWidth, hh = host.clientHeight, sc = (hw * 0.84) / W, shown = Math.min(H * sc * (p.end === 'journey' ? 0.8 : 0.7), hh * 0.7);
+    const hw = host.clientWidth, hh = host.clientHeight, sc = (hw * (narrow ? 0.8 : 0.84)) / W, shown = narrow ? Math.min(H * sc * 0.94, hh - 12) : Math.min(H * sc * (p.end === 'journey' ? 0.8 : 0.7), hh * 0.7);
     card.style.setProperty('--s', sc.toFixed(4)); card.style.left = Math.round((hw - W * sc) / 2 + W * sc * 0.04) + 'px'; card.style.top = Math.round(hh - shown) + 'px';
     card.style.setProperty('--rise', Math.round(shown + 80) + 'px');
     card.appendChild(copy);
